@@ -1,7 +1,9 @@
 """Lambda handler for deleting invoice document and its database record."""
 
 from typing import Any
+
 from aws_lambda_powertools.utilities.typing import LambdaContext
+
 from src.core.logging import logger
 from src.services.invoice.invoice_service import InvoiceService
 from src.utils.responses import error_response, success_response

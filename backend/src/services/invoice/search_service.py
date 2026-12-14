@@ -23,6 +23,7 @@ class SearchService:
             user_id=user_id,
             query_text=params.query,
             vendor=params.vendor,
+            status=params.status,
             min_amount=params.min_amount,
             max_amount=params.max_amount,
             limit=params.limit,
@@ -61,6 +62,7 @@ class SearchService:
                     raw_summary=inv.raw_summary,
                     s3_key=inv.s3_key,
                     document_url=doc_url,
+                    error_message=inv.error_message,
                     created_at=inv.created_at,
                     updated_at=inv.updated_at,
                 )

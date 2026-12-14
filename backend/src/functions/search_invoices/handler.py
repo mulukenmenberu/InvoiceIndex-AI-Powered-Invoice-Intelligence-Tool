@@ -47,6 +47,8 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
 
     except ValidationError as e:
         return error_response("Invalid search query parameters", status_code=422, details=e.errors())
-    except Exception as e:
-        logger.exception(f"Search failed: {e}")
-        return error_response(f"Search failed: {str(e)}", status_code=500)
+    except ValueError as e:
+        return error_response(str(e), status_code=400)
+    except Exception:
+        logger.exception("Search failed")
+        return error_response("Failed to execute invoice search", status_code=500)
