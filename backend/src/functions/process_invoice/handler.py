@@ -40,8 +40,9 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
                 invoice = invoice_service.process_s3_document(s3_key)
                 processed_keys.append(invoice.s3_key)
             except Exception as e:
-                logger.exception(f"Error processing {s3_key}: {e}")
-                errors.append(f"{s3_key}: {str(e)}")
+                err_msg = str(e)[:200]
+                logger.exception(f"Error processing {s3_key}: {err_msg}")
+                errors.append(f"{s3_key}: {err_msg}")
 
     # 2. Direct Invocation or Test Payload support: { "s3_key": "raw/..." }
     elif "s3_key" in event:
@@ -50,8 +51,9 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
             invoice = invoice_service.process_s3_document(s3_key)
             processed_keys.append(invoice.s3_key)
         except Exception as e:
-            logger.exception(f"Error processing {s3_key}: {e}")
-            errors.append(f"{s3_key}: {str(e)}")
+            err_msg = str(e)[:200]
+            logger.exception(f"Error processing {s3_key}: {err_msg}")
+            errors.append(f"{s3_key}: {err_msg}")
 
     return {
         "statusCode": 200 if not errors else 500,

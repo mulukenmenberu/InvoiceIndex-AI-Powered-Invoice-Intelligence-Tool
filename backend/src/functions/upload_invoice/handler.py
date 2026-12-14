@@ -2,8 +2,10 @@
 
 import json
 from typing import Any
+
 from aws_lambda_powertools.utilities.typing import LambdaContext
 from pydantic import ValidationError
+
 from src.core.logging import logger
 from src.schemas.invoice import InvoiceUploadRequest
 from src.services.invoice.invoice_service import InvoiceService
@@ -39,6 +41,8 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
 
     except ValidationError as e:
         return error_response("Invalid upload parameters", status_code=422, details=e.errors())
-    except Exception as e:
-        logger.exception(f"Failed to generate upload URL: {e}")
-        return error_response(f"Could not initiate upload: {str(e)}", status_code=500)
+    except ValueError as e:
+        return error_response(str(e), status_code=400)
+    except Exception:
+        logger.exception("Failed to generate upload URL")
+        return error_response("Failed to initiate upload due to an internal server error", status_code=500)

@@ -104,12 +104,30 @@ class InvoiceService:
             expires_in_seconds=self.s3_service.settings.presigned_url_expiration_seconds,
         )
 
-    def process_s3_document(self, s3_key: str) -> Invoice:
-        """Fetch raw document from S3, invoke Bedrock AI extraction, and update DynamoDB."""
+    def process_s3_document(self, s3_key: str, force_reprocess: bool = False) -> Invoice:
+        """Fetch raw document from S3, invoke Bedrock AI extraction, and update DynamoDB.
+
+        Idempotency:
+        If the invoice has already been successfully PROCESSED and force_reprocess is False,
+        duplicate S3 notifications return the existing record without re-invoking Bedrock.
+
+        Retry Behavior:
+        If an invoice is in FAILED or UPLOADED status, processing transitions it to PROCESSING
+        and retries extraction. On failure, status transitions to FAILED and error details are stored.
+        """
         logger.info(f"Starting document extraction pipeline for S3 key: {s3_key}")
 
         # Locate corresponding database record via key-derived lookup
         invoice = self.invoice_repo.find_by_s3_key(s3_key)
+
+        # Idempotency check: if already PROCESSED and not forced, return existing without re-extracting
+        if invoice and invoice.status == "PROCESSED" and not force_reprocess:
+            logger.info(
+                f"Invoice {invoice.invoice_id} ({s3_key}) is already PROCESSED. "
+                "Skipping duplicate extraction."
+            )
+            return invoice
+
         if not invoice:
             # If not yet registered by upload API, derive from canonical S3 key pattern raw/{user_id}/{invoice_id}.ext
             parsed = self.invoice_repo.parse_s3_key(s3_key)
@@ -128,7 +146,10 @@ class InvoiceService:
                 status="PROCESSING",
             )
 
+        # Transition status to PROCESSING and clear previous error messages
         invoice.status = "PROCESSING"
+        invoice.error_message = None
+        invoice.updated_at = datetime.now(UTC).isoformat()
         self.invoice_repo.save(invoice)
 
         try:
@@ -141,8 +162,9 @@ class InvoiceService:
                 content_type=content_type or invoice.content_type,
             )
 
-            # 3. Update invoice model
+            # 3. Update invoice model to PROCESSED
             invoice.status = "PROCESSED"
+            invoice.error_message = None
             invoice.document_title = extracted.document_title
             invoice.key_value_pairs = extracted.key_value_pairs
             invoice.tables = extracted.tables
@@ -166,8 +188,10 @@ class InvoiceService:
             logger.info(f"Successfully processed invoice {invoice.invoice_id}")
             return invoice
         except Exception as e:
-            logger.error(f"Failed to process document {s3_key}: {e}")
+            sanitized_err = str(e)[:300]
+            logger.error(f"Failed to process document {s3_key}: {sanitized_err}")
             invoice.status = "FAILED"
+            invoice.error_message = sanitized_err
             invoice.updated_at = datetime.now(UTC).isoformat()
             self.invoice_repo.save(invoice)
             raise
@@ -208,6 +232,7 @@ class InvoiceService:
             raw_summary=invoice.raw_summary,
             s3_key=invoice.s3_key,
             document_url=doc_url,
+            error_message=invoice.error_message,
             created_at=invoice.created_at,
             updated_at=invoice.updated_at,
         )

@@ -162,5 +162,6 @@ class InvoiceResponse(BaseModel):
 
     s3_key: str
     document_url: str | None = None
+    error_message: str | None = None
     created_at: str
     updated_at: str | None = None

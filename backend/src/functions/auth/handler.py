@@ -2,8 +2,10 @@
 
 import json
 from typing import Any
+
 from aws_lambda_powertools.utilities.typing import LambdaContext
 from pydantic import ValidationError
+
 from src.core.logging import logger
 from src.schemas.auth import UserLoginRequest, UserRegisterRequest
 from src.services.auth.auth_service import AuthService

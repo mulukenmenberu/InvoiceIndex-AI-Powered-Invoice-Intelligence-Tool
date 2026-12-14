@@ -68,23 +68,73 @@ Do not include any conversational preamble, explanations, or markdown fences. Ou
 class BedrockExtractionService:
     """Manages document analysis through Amazon Bedrock Foundation Models."""
 
+    MAX_DOCUMENT_SIZE_BYTES: int = 4_500_000  # 4.5 MB Bedrock payload limit
+    SUPPORTED_CONTENT_TYPES: set[str] = {
+        "application/pdf",
+        "image/png",
+        "image/jpeg",
+    }
+
     def __init__(self, bedrock_client: Any = None, model_id: str | None = None) -> None:
         self.settings = get_settings()
         self.client = bedrock_client or get_bedrock_runtime_client()
         self.model_id = model_id or self.settings.bedrock_model_id
+
+        # Verify model support
+        if not self.is_model_supported(self.model_id):
+            logger.warning(
+                f"Configured model '{self.model_id}' may not support "
+                "the Anthropic Claude multimodal document/image vision format."
+            )
+
+    @staticmethod
+    def is_model_supported(model_id: str) -> bool:
+        """Verify that configured Bedrock model ID supports Anthropic Claude vision and document input."""
+        lower = model_id.lower()
+        return ("claude-3" in lower or "claude-v3" in lower) and (
+            "anthropic" in lower or lower.startswith(("us.", "eu.", "apac."))
+        )
 
     def extract_invoice_data(
         self,
         document_bytes: bytes,
         content_type: str,
     ) -> InvoiceExtractionResult:
-        """Process document bytes using Bedrock Claude Vision and parse structured output."""
+        """Process document bytes using Bedrock Claude Vision and parse structured output.
+
+        Validates input constraints (size limits, allowed MIME types), constructs
+        multimodal content blocks, invokes Bedrock with error/throttling resilience,
+        and parses output with fallback for truncated or code-fenced JSON.
+        """
+        # 1. Validate document input constraints
+        if not document_bytes:
+            raise ValueError("Document is empty (0 bytes). Cannot extract invoice data.")
+
+        doc_size = len(document_bytes)
+        if doc_size > self.MAX_DOCUMENT_SIZE_BYTES:
+            raise ValueError(
+                f"Document size ({doc_size} bytes) exceeds the maximum allowed limit of "
+                f"{self.MAX_DOCUMENT_SIZE_BYTES} bytes (4.5 MB) for Bedrock processing."
+            )
+
+        # Normalize and validate content type
+        normalized_content_type = content_type.strip().lower()
+        if normalized_content_type == "image/jpg":
+            normalized_content_type = "image/jpeg"
+
+        if normalized_content_type not in self.SUPPORTED_CONTENT_TYPES:
+            allowed = ", ".join(sorted(self.SUPPORTED_CONTENT_TYPES))
+            raise ValueError(
+                f"Unsupported content type '{content_type}' for Bedrock extraction. "
+                f"Supported types: {allowed}"
+            )
+
         base64_data = base64.b64encode(document_bytes).decode("utf-8")
 
         # Prepare multimodal content block based on document format
         content_blocks: list[dict[str, Any]] = []
 
-        if content_type.lower() == "application/pdf":
+        if normalized_content_type == "application/pdf":
             content_blocks.append(
                 {
                     "type": "document",
@@ -96,8 +146,8 @@ class BedrockExtractionService:
                 }
             )
         else:
-            # Image format (image/png, image/jpeg, image/jpg)
-            media_type = "image/png" if "png" in content_type.lower() else "image/jpeg"
+            # Image format (image/png or image/jpeg)
+            media_type = "image/png" if "png" in normalized_content_type else "image/jpeg"
             content_blocks.append(
                 {
                     "type": "image",
@@ -130,7 +180,10 @@ class BedrockExtractionService:
         }
 
         try:
-            logger.info(f"Invoking Bedrock model {self.model_id} for content type {content_type}")
+            logger.info(
+                f"Invoking Bedrock model {self.model_id} for content type {normalized_content_type} "
+                f"(size: {doc_size} bytes)"
+            )
             response = self.client.invoke_model(
                 modelId=self.model_id,
                 contentType="application/json",
@@ -139,39 +192,116 @@ class BedrockExtractionService:
             )
 
             response_body = json.loads(response["body"].read().decode("utf-8"))
+
+            stop_reason = response_body.get("stop_reason")
+            if stop_reason == "max_tokens":
+                logger.warning(
+                    f"Bedrock generation reached max_tokens limit for model {self.model_id}; "
+                    "output may be truncated."
+                )
+
             raw_text = ""
             for item in response_body.get("content", []):
                 if item.get("type") == "text":
                     raw_text += item.get("text", "")
 
+            if not raw_text.strip():
+                raise ValueError("Bedrock model returned an empty text response.")
+
             return self._parse_model_output(raw_text)
+
         except ClientError as e:
-            logger.error(f"Amazon Bedrock invocation error: {e}")
-            raise
+            error_code = e.response.get("Error", {}).get("Code", "ClientError")
+            error_msg = e.response.get("Error", {}).get("Message", str(e))
+            if error_code in ("ThrottlingException", "RequestLimitExceeded", "TooManyRequestsException"):
+                logger.warning(f"Bedrock service rate limit exceeded ({error_code}): {error_msg}")
+                raise ValueError(f"Bedrock service throttling: {error_msg}") from e
+            elif error_code == "AccessDeniedException":
+                logger.error(f"Bedrock access denied for model {self.model_id}: {error_msg}")
+                raise PermissionError(f"Bedrock access denied for model {self.model_id}: {error_msg}") from e
+            elif error_code == "ValidationException":
+                logger.error(f"Bedrock validation error for model {self.model_id}: {error_msg}")
+                raise ValueError(f"Bedrock validation error: {error_msg}") from e
+            else:
+                logger.error(f"Amazon Bedrock invocation error ({error_code}): {error_msg}")
+                raise
         except Exception as e:
             logger.error(f"Failed to process Bedrock extraction response: {e}")
             raise
 
-    def _parse_model_output(self, raw_text: str) -> InvoiceExtractionResult:
-        """Clean and convert model string output into InvoiceExtractionResult schema."""
-        cleaned = raw_text.strip()
-        # Strip potential markdown code fence blocks ```json ... ```
-        if "```" in cleaned:
-            match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
-            if match:
-                cleaned = match.group(1)
+    @staticmethod
+    def _attempt_json_repair(text: str) -> dict[str, Any] | None:
+        """Attempt to repair truncated or lightly malformed JSON from an LLM response."""
+        start = text.find("{")
+        if start == -1:
+            return None
+
+        candidate = text[start:].strip()
+
+        # Remove trailing commas before brackets or braces
+        cleaned = re.sub(r",\s*([}\]])", r"\1", candidate)
+        cleaned = re.sub(r",\s*$", "", cleaned)
+
+        # Check for unterminated quotes
+        quote_count = len(re.findall(r'(?<!\\)"', cleaned))
+        if quote_count % 2 != 0:
+            cleaned += '"'
+        cleaned = re.sub(r":\s*$", ": null", cleaned)
+        cleaned = re.sub(r",\s*$", "", cleaned)
+
+        # Count unbalanced structures
+        open_braces = cleaned.count("{") - cleaned.count("}")
+        open_brackets = cleaned.count("[") - cleaned.count("]")
+
+        if open_brackets > 0:
+            cleaned += "]" * open_brackets
+        if open_braces > 0:
+            cleaned += "}" * open_braces
 
         try:
+            return json.loads(cleaned)
+        except json.JSONDecodeError:
+            return None
+
+    def _parse_model_output(self, raw_text: str) -> InvoiceExtractionResult:
+        """Clean and convert model string output into InvoiceExtractionResult schema with resilient fallbacks."""
+        cleaned = raw_text.strip()
+
+        # 1. Strip markdown code fence blocks ```json ... ``` or ``` ... ```
+        if "```" in cleaned:
+            # First try regex to get the block inside fences
+            fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, re.DOTALL)
+            if fence_match:
+                cleaned = fence_match.group(1).strip()
+            else:
+                cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.MULTILINE)
+                cleaned = re.sub(r"\s*```$", "", cleaned, flags=re.MULTILINE).strip()
+
+        data: dict[str, Any] | None = None
+
+        # 2. Direct JSON decode attempt
+        try:
             data = json.loads(cleaned)
-        except json.JSONDecodeError as e:
-            logger.warning(f"Could not parse raw LLM output as clean JSON: {e}. Attempting fallback.")
-            # Fallback regex search for JSON object boundary
+        except json.JSONDecodeError:
+            pass
+
+        # 3. Fallback: locate outermost { and }
+        if data is None:
             start = cleaned.find("{")
             end = cleaned.rfind("}")
-            if start != -1 and end != -1:
-                data = json.loads(cleaned[start : end + 1])
-            else:
-                raise ValueError(f"Unparseable Bedrock response: {raw_text[:200]}") from e
+            if start != -1 and end != -1 and end > start:
+                try:
+                    data = json.loads(cleaned[start : end + 1])
+                except json.JSONDecodeError:
+                    pass
+
+        # 4. Fallback: repair truncated or malformed JSON (e.g. trailing commas, missing closing brackets)
+        if data is None:
+            data = self._attempt_json_repair(cleaned)
+
+        if data is None:
+            logger.error("Could not parse Bedrock output into valid JSON structure.")
+            raise ValueError("Malformed or truncated JSON response received from Bedrock extraction model.")
 
         # Extract dynamic key-value pairs and tables
         key_value_pairs = data.get("key_value_pairs") or {}
