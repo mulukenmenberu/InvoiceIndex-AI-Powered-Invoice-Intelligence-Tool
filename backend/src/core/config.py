@@ -37,6 +37,7 @@ class Settings(BaseSettings):
 
     # Security & Custom Lambda Authentication (no Cognito)
     jwt_secret_ssm_parameter: str | None = None
+    jwt_secret_name: str | None = None
     jwt_secret_key: str = "dev-secret-key-replace-in-production-environment-32chars"
     jwt_algorithm: str = "HS256"
     jwt_expiration_minutes: int = 1440
@@ -59,7 +60,25 @@ class Settings(BaseSettings):
         """Reject insecure/default credentials outside local dev and validate production settings."""
         is_outside_local = self.app_env in ("production", "staging")
 
-        # 1. JWT Secret Key Resolution (via SSM Parameter Store if configured)
+        # 1. JWT Secret Key Resolution (Secrets Manager or SSM Parameter Store)
+        if self.jwt_secret_name:
+            try:
+                import boto3
+                import json
+
+                secrets_client = boto3.client("secretsmanager", region_name=self.aws_region)
+                secret_resp = secrets_client.get_secret_value(SecretId=self.jwt_secret_name)
+                secret_value = secret_resp["SecretString"]
+                try:
+                    secret_json = json.loads(secret_value)
+                    self.jwt_secret_key = secret_json.get("secret", secret_value)
+                except json.JSONDecodeError:
+                    self.jwt_secret_key = secret_value
+            except Exception as exc:
+                raise ValueError(
+                    f"Failed to fetch jwt_secret_key from Secrets Manager '{self.jwt_secret_name}': {exc}"
+                ) from exc
+
         if self.jwt_secret_ssm_parameter:
             try:
                 import boto3

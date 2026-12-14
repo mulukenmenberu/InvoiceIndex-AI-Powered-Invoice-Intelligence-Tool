@@ -8,7 +8,7 @@ Serverless AI invoice processing on AWS: upload invoices, extract structured lin
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20TypeScript-61dafb.svg)](frontend/)
-[![AWS](https://img.shields.io/badge/Cloud-AWS%20Serverless-ff9900.svg)](infrastructure/terraform/)
+[![AWS](https://img.shields.io/badge/Cloud-AWS%20Amplify-ff9900.svg)](amplify/)
 [![AI](https://img.shields.io/badge/AI-Amazon%20Bedrock%20Claude%20Vision-8b5cf6.svg)](docs/architecture/ARCHITECTURE.md)
 
 </div>
@@ -69,10 +69,8 @@ InvoiceIndex/
 │   │   └── schemas/              # Pydantic validation schemas
 │   └── tests/
 │
-├── infrastructure/               # Terraform Infrastructure as Code
-│   └── terraform/
-│       ├── environments/         # dev, staging, production
-│       └── modules/              # s3, dynamodb, lambda, api_gateway, bedrock, iam
+├── amplify/                      # AWS Amplify Gen 2 infrastructure
+│   └── backend.ts                # Lambda, API Gateway, S3, DynamoDB, KMS, IAM
 │
 ├── docs/                         # Architecture & technical documentation
 │   └── architecture/             # ARCHITECTURE.md & system diagrams
@@ -106,6 +104,15 @@ npm run dev
 ```
 
 Visit `http://localhost:3000` to interact with the landing page, live document scanner preview, and search sandbox.
+
+### AWS Amplify Deployment
+
+1. Push the repository to GitHub and create a Git-based app in the AWS Amplify console.
+2. Add the repository root as the build settings root. Amplify will use `amplify.yml` and deploy `amplify/backend.ts`.
+3. Set `VITE_API_BASE_URL` to the deployed API Gateway URL in Amplify environment variables.
+4. Enable Amazon Bedrock model access for the configured Claude model in the deployed AWS region.
+
+The Amplify backend provisions API Gateway, Lambda, S3, DynamoDB, KMS, IAM, Secrets Manager, S3 event notifications, and frontend hosting. The custom JWT authentication is kept separate and does not require AWS Cognito.
 
 ### Building for Production
 
