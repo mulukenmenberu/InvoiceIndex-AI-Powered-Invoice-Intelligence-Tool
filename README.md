@@ -6,7 +6,7 @@
 
 Serverless AI invoice processing on AWS: upload invoices, extract structured line items with Amazon Bedrock, and search instantly across every word and tax breakdown.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20TypeScript-61dafb.svg)](frontend/)
 [![AWS](https://img.shields.io/badge/Cloud-AWS%20Serverless-ff9900.svg)](infrastructure/terraform/)
 [![AI](https://img.shields.io/badge/AI-Amazon%20Bedrock%20Claude%20Vision-8b5cf6.svg)](docs/architecture/ARCHITECTURE.md)
