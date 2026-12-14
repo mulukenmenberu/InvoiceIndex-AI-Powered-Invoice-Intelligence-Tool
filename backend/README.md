@@ -84,7 +84,14 @@ Key environment variables:
 - `DYNAMODB_INVOICE_TABLE`: DynamoDB table for structured invoice metadata.
 - `DYNAMODB_USER_TABLE`: DynamoDB table for user credentials.
 - `BEDROCK_MODEL_ID`: Amazon Bedrock model ID (`anthropic.claude-3-5-sonnet-20241022-v2:0`).
-- `JWT_SECRET_KEY`: 32+ character secret key for signing tokens.
+- `JWT_SECRET_SSM_PARAMETER`: AWS Systems Manager Parameter Store path for the JWT secret (e.g., `/invoicelens/dev/jwt_secret_key`), providing zero-cost ($0.00/mo) KMS-encrypted secret storage. (For local tests/dev, a safe default is used automatically when this is unset).
+
+### Secret Storage Architecture (Zero Cost)
+
+For production and staging deployments on AWS, secrets (such as the JWT signing key) should not be stored in plain text environment variables. InvoiceLens supports **AWS Systems Manager (SSM) Parameter Store (`SecureString`)**:
+- **Cost:** $0.00 (Free Standard Tier allows up to 10,000 parameters and free standard throughput API calls).
+- **Encryption:** Encrypted at rest via AWS Key Management Service (KMS) using the default AWS managed key (`alias/aws/ssm`).
+- **How It Works:** When `JWT_SECRET_SSM_PARAMETER` is configured, the Lambda cold start fetches and decrypts the secret once via Boto3, caching it in memory so subsequent function invocations incur zero latency and zero additional AWS calls.
 
 ---
 
