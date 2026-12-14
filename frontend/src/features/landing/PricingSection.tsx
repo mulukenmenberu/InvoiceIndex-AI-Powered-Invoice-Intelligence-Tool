@@ -55,7 +55,6 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
       description: 'For enterprise organizations requiring dedicated AWS VPC deployment, custom LLMs, and SLAs.',
       features: [
         'Unlimited invoices & storage',
-        'Self-hosted Terraform module deployment',
         'Custom Bedrock model fine-tuning',
         'Enterprise SSO / SAML integration',
         'Dedicated Solutions Architect & 99.9% SLA',
@@ -81,7 +80,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
             Predictable Plans for Every Stage
           </h2>
           <p className="mt-3 text-slate-600 text-sm sm:text-base">
-            Start free, scale effortlessly. Deploy as a managed cloud service or self-host via Terraform.
+            Start free, scale effortlessly. Deploy as a managed cloud service or self-host.
           </p>
 
           {/* Billing Switch */}

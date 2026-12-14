@@ -157,3 +157,57 @@ def test_settings_rejects_insecure_jwt_secret_in_production() -> None:
         cors_allowed_origins="https://app.invoicelens.com",
     )
     assert prod_settings.app_env == "production"
+
+
+def test_settings_resolves_jwt_secret_from_ssm_parameter_store() -> None:
+    import boto3
+    from moto import mock_aws
+
+    from src.core.config import Settings
+    from src.services.aws.client_factory import get_ssm_client
+
+    param_name = "/invoicelens/production/jwt_secret_key"
+    secure_secret_value = "super-secret-production-jwt-key-with-more-than-32-characters!"
+
+    with mock_aws():
+        ssm = boto3.client("ssm", region_name="us-east-1")
+        ssm.put_parameter(
+            Name=param_name,
+            Value=secure_secret_value,
+            Type="SecureString",
+        )
+
+        settings = Settings(
+            app_env="production",
+            jwt_secret_ssm_parameter=param_name,
+            s3_invoice_bucket="prod-invoices-bucket",
+            dynamodb_invoice_table="prod-invoices-table",
+            dynamodb_user_table="prod-users-table",
+            cors_allowed_origins="https://app.invoicelens.com",
+        )
+
+        assert settings.jwt_secret_key == secure_secret_value
+        assert settings.app_env == "production"
+
+        client = get_ssm_client()
+        assert client is not None
+
+
+def test_settings_ssm_parameter_store_nonexistent_fails_fast() -> None:
+    import pytest
+    from moto import mock_aws
+    from pydantic import ValidationError
+
+    from src.core.config import Settings
+
+    with mock_aws():
+        with pytest.raises(ValidationError, match="Failed to fetch jwt_secret_key from SSM Parameter"):
+            Settings(
+                app_env="production",
+                jwt_secret_ssm_parameter="/invoicelens/nonexistent/param",
+                s3_invoice_bucket="prod-invoices-bucket",
+                dynamodb_invoice_table="prod-invoices-table",
+                dynamodb_user_table="prod-users-table",
+                cors_allowed_origins="https://app.invoicelens.com",
+            )
+

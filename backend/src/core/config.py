@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     bedrock_region: str = "us-east-1"
 
     # Security & Custom Lambda Authentication (no Cognito)
+    jwt_secret_ssm_parameter: str | None = None
     jwt_secret_key: str = "dev-secret-key-replace-in-production-environment-32chars"
     jwt_algorithm: str = "HS256"
     jwt_expiration_minutes: int = 1440
@@ -58,7 +59,23 @@ class Settings(BaseSettings):
         """Reject insecure/default credentials outside local dev and validate production settings."""
         is_outside_local = self.app_env in ("production", "staging")
 
-        # 1. JWT Secret Key Validation
+        # 1. JWT Secret Key Resolution (via SSM Parameter Store if configured)
+        if self.jwt_secret_ssm_parameter:
+            try:
+                import boto3
+
+                ssm_client = boto3.client("ssm", region_name=self.aws_region)
+                param_resp = ssm_client.get_parameter(
+                    Name=self.jwt_secret_ssm_parameter,
+                    WithDecryption=True,
+                )
+                self.jwt_secret_key = param_resp["Parameter"]["Value"]
+            except Exception as exc:
+                raise ValueError(
+                    f"Failed to fetch jwt_secret_key from SSM Parameter '{self.jwt_secret_ssm_parameter}': {exc}"
+                ) from exc
+
+        # 2. JWT Secret Key Validation
         if is_outside_local:
             secret = self.jwt_secret_key.strip()
             secret_lower = secret.lower()
@@ -70,10 +87,11 @@ class Settings(BaseSettings):
             ):
                 raise ValueError(
                     f"Insecure or default jwt_secret_key is prohibited in {self.app_env} environment. "
-                    "A unique, cryptographically strong secret of at least 32 characters is required."
+                    "A unique, cryptographically strong secret of at least 32 characters is required "
+                    "(either via JWT_SECRET_KEY or SSM Parameter Store via JWT_SECRET_SSM_PARAMETER)."
                 )
 
-        # 2. Production infrastructure settings validation
+        # 3. Production infrastructure settings validation
         if self.app_env == "production":
             if not self.s3_invoice_bucket or self.s3_invoice_bucket.endswith("-dev"):
                 raise ValueError(
@@ -96,7 +114,7 @@ class Settings(BaseSettings):
                     "Explicit allowed origin(s) must be specified."
                 )
 
-        # 3. Timeout & expiration sanity checks
+        # 4. Timeout & expiration sanity checks
         if self.jwt_expiration_minutes <= 0 or self.jwt_expiration_minutes > 43200:
             raise ValueError("jwt_expiration_minutes must be between 1 and 43200 (30 days)")
 

@@ -38,3 +38,9 @@ def get_bedrock_runtime_client() -> Any:
     settings = get_settings()
     session = get_boto3_session()
     return session.client("bedrock-runtime", region_name=settings.bedrock_region)
+
+
+def get_ssm_client() -> Any:
+    """Return configured Systems Manager (SSM) client."""
+    session = get_boto3_session()
+    return session.client("ssm")
