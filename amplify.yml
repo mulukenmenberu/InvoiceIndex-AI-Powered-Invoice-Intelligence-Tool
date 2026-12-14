@@ -20,5 +20,7 @@ backend:
   phases:
     build:
       commands:
+        - test -n "$BEDROCK_MODEL_ID"
+        - test -n "$BEDROCK_REGION"
         - npm ci
         - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID

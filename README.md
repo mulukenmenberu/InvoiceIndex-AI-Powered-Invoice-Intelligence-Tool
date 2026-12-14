@@ -107,10 +107,31 @@ Visit `http://localhost:3000` to interact with the landing page, live document s
 
 ### AWS Amplify Deployment
 
-1. Push the repository to GitHub and create a Git-based app in the AWS Amplify console.
-2. Add the repository root as the build settings root. Amplify will use `amplify.yml` and deploy `amplify/backend.ts`.
-3. Set `VITE_API_BASE_URL` to the deployed API Gateway URL in Amplify environment variables.
-4. Enable Amazon Bedrock model access for the configured Claude model in the deployed AWS region.
+#### Run locally in an Amplify sandbox
+
+```bash
+export AWS_PROFILE=your-aws-profile
+export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+export BEDROCK_REGION=us-east-1
+npm run amplify:sandbox
+```
+
+The sandbox deploys the resources from `amplify/backend.ts` to your AWS account and continues watching for changes. Stop it with `Ctrl+C`.
+
+#### Deploy with AWS Amplify Hosting
+
+1. Push the repository to GitHub and create a Git-based Amplify app.
+2. Keep the repository root as the build settings root. Amplify Hosting uses `amplify.yml` to build the React frontend and deploy `amplify/backend.ts`.
+3. In Amplify Console → App settings → Environment variables, add:
+   - `BEDROCK_MODEL_ID` — for example `anthropic.claude-3-5-sonnet-20241022-v2:0`
+   - `BEDROCK_REGION` — for example `us-east-1`
+   - `VITE_API_BASE_URL` — the API Gateway URL, initially configured after the first backend deployment
+   - `VITE_APP_NAME=InvoiceIndex`
+   - `VITE_APP_ENV=production`
+   - `VITE_ENABLE_DEMO_MODE=false`
+4. Enable Amazon Bedrock model access for `BEDROCK_MODEL_ID` in `BEDROCK_REGION`.
+
+The build specification deploys the backend and publishes `frontend/dist` through Amplify Hosting. After the first backend deployment, copy the generated API Gateway URL from the CloudFormation/Amplify stack or API Gateway console into `VITE_API_BASE_URL`, then redeploy the frontend branch.
 
 The Amplify backend provisions API Gateway, Lambda, S3, DynamoDB, KMS, IAM, Secrets Manager, S3 event notifications, and frontend hosting. The custom JWT authentication is kept separate and does not require AWS Cognito.
 
@@ -127,6 +148,7 @@ npm run build
 
 Detailed architecture specifications, component breakdowns, and data schemas can be reviewed in:
 - [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
+- [AWS Amplify deployment guide](amplify.md)
 
 ---
 

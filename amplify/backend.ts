@@ -13,6 +13,16 @@ import { defineBackend } from '@aws-amplify/backend';
 const backend = defineBackend({});
 const stack = backend.createStack('InvoiceIndexResources');
 
+const bedrockModelId = process.env.BEDROCK_MODEL_ID;
+const bedrockRegion = process.env.BEDROCK_REGION;
+
+if (!bedrockModelId) {
+  throw new Error('BEDROCK_MODEL_ID must be set in the Amplify environment variables');
+}
+if (!bedrockRegion) {
+  throw new Error('BEDROCK_REGION must be set in the Amplify environment variables');
+}
+
 const encryptionKey = new kms.Key(stack, 'InvoiceIndexEncryptionKey', {
   enableKeyRotation: true,
   description: 'Encrypts InvoiceIndex application data',
@@ -70,13 +80,13 @@ const commonLambdaProps: lambdaPython.PythonFunctionProps = {
   memorySize: 1024,
   environment: {
     APP_ENV: 'staging',
-    AWS_REGION_NAME: stack.region,
+    AWS_REGION: stack.region,
     S3_INVOICE_BUCKET: invoicesBucket.bucketName,
     DYNAMODB_INVOICE_TABLE: invoicesTable.tableName,
     DYNAMODB_USER_TABLE: usersTable.tableName,
     JWT_SECRET_NAME: jwtSecret.secretName,
-    BEDROCK_MODEL_ID: 'anthropic.claude-3-5-sonnet-20241022-v2:0',
-    BEDROCK_REGION: 'us-east-1',
+    BEDROCK_MODEL_ID: bedrockModelId,
+    BEDROCK_REGION: bedrockRegion,
   },
 };
 
