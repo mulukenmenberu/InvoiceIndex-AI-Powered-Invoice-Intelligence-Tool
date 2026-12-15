@@ -8,7 +8,7 @@ Serverless AI invoice processing on AWS: upload invoices, extract structured lin
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![React](https://img.shields.io/badge/Frontend-React%2018%20%2B%20TypeScript-61dafb.svg)](frontend/)
-[![AWS](https://img.shields.io/badge/Cloud-AWS%20Serverless-ff9900.svg)](infrastructure/terraform/)
+[![AWS](https://img.shields.io/badge/Cloud-AWS%20Amplify-ff9900.svg)](amplify/)
 [![AI](https://img.shields.io/badge/AI-Amazon%20Bedrock%20Claude%20Vision-8b5cf6.svg)](docs/architecture/ARCHITECTURE.md)
 
 </div>
@@ -69,10 +69,8 @@ InvoiceIndex/
 │   │   └── schemas/              # Pydantic validation schemas
 │   └── tests/
 │
-├── infrastructure/               # Terraform Infrastructure as Code
-│   └── terraform/
-│       ├── environments/         # dev, staging, production
-│       └── modules/              # s3, dynamodb, lambda, api_gateway, bedrock, iam
+├── amplify/                      # AWS Amplify Gen 2 infrastructure
+│   └── backend.ts                # Lambda, API Gateway, S3, DynamoDB, KMS, IAM
 │
 ├── docs/                         # Architecture & technical documentation
 │   └── architecture/             # ARCHITECTURE.md & system diagrams
@@ -107,6 +105,36 @@ npm run dev
 
 Visit `http://localhost:3000` to interact with the landing page, live document scanner preview, and search sandbox.
 
+### AWS Amplify Deployment
+
+#### Run locally in an Amplify sandbox
+
+```bash
+export AWS_PROFILE=your-aws-profile
+export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
+export BEDROCK_REGION=us-east-1
+npm run amplify:sandbox
+```
+
+The sandbox deploys the resources from `amplify/backend.ts` to your AWS account and continues watching for changes. Stop it with `Ctrl+C`.
+
+#### Deploy with AWS Amplify Hosting
+
+1. Push the repository to GitHub and create a Git-based Amplify app.
+2. Keep the repository root as the build settings root. Amplify Hosting uses `amplify.yml` to build the React frontend and deploy `amplify/backend.ts`.
+3. In Amplify Console → App settings → Environment variables, add:
+   - `BEDROCK_MODEL_ID` — for example `anthropic.claude-3-5-sonnet-20241022-v2:0`
+   - `BEDROCK_REGION` — for example `us-east-1`
+   - `VITE_API_BASE_URL` — the API Gateway URL, initially configured after the first backend deployment
+   - `VITE_APP_NAME=InvoiceIndex`
+   - `VITE_APP_ENV=production`
+   - `VITE_ENABLE_DEMO_MODE=false`
+4. Enable Amazon Bedrock model access for `BEDROCK_MODEL_ID` in `BEDROCK_REGION`.
+
+The build specification deploys the backend and publishes `frontend/dist` through Amplify Hosting. After the first backend deployment, copy the generated API Gateway URL from the CloudFormation/Amplify stack or API Gateway console into `VITE_API_BASE_URL`, then redeploy the frontend branch.
+
+The Amplify backend provisions API Gateway, Lambda, S3, DynamoDB, KMS, IAM, Secrets Manager, S3 event notifications, and frontend hosting. The custom JWT authentication is kept separate and does not require AWS Cognito.
+
 ### Building for Production
 
 ```bash
@@ -120,6 +148,7 @@ npm run build
 
 Detailed architecture specifications, component breakdowns, and data schemas can be reviewed in:
 - [docs/architecture/ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)
+- [AWS Amplify deployment guide](amplify.md)
 
 ---
 

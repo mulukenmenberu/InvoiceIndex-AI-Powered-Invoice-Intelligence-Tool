@@ -1,0 +1,18 @@
+{
+  "name": "invoiceindex-amplify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "amplify:sandbox": "npx ampx sandbox",
+    "amplify:deploy": "npx ampx pipeline-deploy",
+    "build": "npm --prefix frontend run build"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend": "^1.16.1",
+    "@aws-amplify/backend-cli": "^1.8.0",
+    "@aws-cdk/aws-lambda-python-alpha": "^2.220.0-alpha.0",
+    "aws-cdk-lib": "^2.220.0",
+    "constructs": "^10.4.2",
+    "typescript": "^5.7.2"
+  }
+}
