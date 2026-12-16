@@ -7,7 +7,8 @@ import {
   LayoutDashboard, 
   ArrowLeft, 
   Bell, 
-  ExternalLink
+  ExternalLink,
+  LogOut
 } from 'lucide-react';
 import { OverviewView } from './OverviewView';
 import { InvoiceListView } from '../invoices/InvoiceListView';
@@ -25,6 +26,9 @@ export type DashboardNavTab = 'overview' | 'invoices' | 'search' | 'settings';
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLanding }) => {
   const [activeTab, setActiveTab] = useState<DashboardNavTab>('overview');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const demoName = sessionStorage.getItem('invoiceindex_demo_name') || 'Demo User';
+  const demoCompany = sessionStorage.getItem('invoiceindex_demo_company') || 'Demo Company';
+  const demoInitial = demoName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row text-slate-900 font-sans">
@@ -114,12 +118,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
         {/* Sidebar Footer */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
           <div className="p-3 bg-brand-50/60 rounded-xl border border-brand-200/50">
-            <div className="flex items-center justify-between text-[11px] font-bold text-brand-900 mb-1">
-              <span>Bedrock Quota</span>
-              <span>1,240 / 1,500</span>
-            </div>
-            <div className="w-full h-1.5 bg-brand-200/50 rounded-full overflow-hidden">
-              <div className="w-[82%] h-full bg-brand-600 rounded-full" />
+            <div className="flex items-center justify-between text-[11px] font-bold text-brand-900">
+              <span>AWS Workspace</span>
+              <span className="text-emerald-700">Connected</span>
             </div>
           </div>
 
@@ -142,23 +143,31 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
               {activeTab === 'overview' ? 'Overview' : activeTab === 'invoices' ? 'Invoice Management' : activeTab === 'search' ? 'Content Search' : 'Workspace Settings'}
             </h1>
             <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">
-              Demo Mode
+              Live Demo
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
+            <button className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors" aria-label="Notifications">
               <Bell className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
               <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">
-                JD
+                {demoInitial}
               </div>
               <div className="hidden sm:block text-left text-xs">
-                <span className="font-bold text-slate-800 block leading-tight">Jordan Doe</span>
-                <span className="text-[10px] text-slate-400">Finance Lead</span>
+                <span className="font-bold text-slate-800 block leading-tight">{demoName}</span>
+                <span className="text-[10px] text-slate-400">{demoCompany}</span>
               </div>
             </div>
+            <button
+              onClick={onBackToLanding}
+              className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+              title="Log out"
+              aria-label="Log out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </header>
 

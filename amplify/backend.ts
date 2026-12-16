@@ -144,6 +144,8 @@ function addRoute(path: string, method: string, fn: lambda.Function) {
 
 addRoute('auth/login', 'POST', authFunction);
 addRoute('auth/register', 'POST', authFunction);
+addRoute('auth/signup', 'POST', authFunction);
+addRoute('auth/me', 'GET', authFunction);
 addRoute('invoices/upload', 'POST', uploadFunction);
 addRoute('invoices/search', 'GET', searchFunction);
 addRoute('invoices', 'GET', searchFunction);
