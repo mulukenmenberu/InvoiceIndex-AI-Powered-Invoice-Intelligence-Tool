@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { UploadCloud, X, CheckCircle2, Loader2 } from 'lucide-react';
+import { UploadCloud, X, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
+import { api } from '../../services/api';
 
 interface UploadModalProps {
   onClose: () => void;
@@ -8,7 +9,8 @@ interface UploadModalProps {
 export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'done'>('idle');
+  const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'done' | 'error'>('idle');
+  const [error, setError] = useState('');
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -35,17 +37,39 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
     }
   };
 
-  const handleFileSelected = (file: File) => {
+  const handleFileSelected = async (file: File) => {
     setSelectedFile(file);
-    setStatus('uploading');
-    
-    // Simulate pipeline transitions
-    setTimeout(() => {
+    setError('');
+
+    if (!api.isConfigured()) {
+      setStatus('error');
+      setError('The API endpoint is not configured. Set VITE_API_BASE_URL and redeploy Amplify Hosting.');
+      return;
+    }
+
+    try {
+      setStatus('uploading');
+      const upload = await api.initiateUpload(file);
+      await api.uploadToS3(upload.upload_url, file);
       setStatus('processing');
-      setTimeout(() => {
-        setStatus('done');
-      }, 1200);
-    }, 1000);
+
+      for (let attempt = 0; attempt < 30; attempt += 1) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        const invoice = await api.getInvoice(upload.invoice_id);
+        if (invoice.status === 'PROCESSED') {
+          setStatus('done');
+          return;
+        }
+        if (invoice.status === 'FAILED') {
+          throw new Error(invoice.error_message || 'Amazon Bedrock could not process this invoice');
+        }
+      }
+
+      throw new Error('Processing is still in progress. The invoice will remain available under Invoices.');
+    } catch (uploadError) {
+      setStatus('error');
+      setError(uploadError instanceof Error ? uploadError.message : 'Upload failed');
+    }
   };
 
   return (
@@ -111,6 +135,21 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
                 {selectedFile?.name} ({(selectedFile?.size ? selectedFile.size / 1024 : 0).toFixed(0)} KB)
               </p>
             </div>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div className="py-8 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+              <AlertCircle className="w-7 h-7" />
+            </div>
+            <div>
+              <h4 className="text-base font-bold text-slate-900">Upload could not complete</h4>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">{error}</p>
+            </div>
+            <button onClick={() => setStatus('idle')} className="px-6 py-2.5 rounded-full border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">
+              Try again
+            </button>
           </div>
         )}
 

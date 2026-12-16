@@ -1,13 +1,27 @@
 import React from 'react';
-import { Cpu, Sliders } from 'lucide-react';
+import { Cpu, Sliders, Building2 } from 'lucide-react';
 import { config } from '../../lib/config';
 
 export const SettingsView: React.FC = () => {
+  const demoCompany = sessionStorage.getItem('invoiceindex_demo_company') || 'Demo Company';
+  const demoName = sessionStorage.getItem('invoiceindex_demo_name') || 'Demo User';
+
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
         <h2 className="text-xl font-extrabold text-slate-900">Workspace Settings</h2>
         <p className="text-xs text-slate-500">Configure AI model parameters and storage policies</p>
+      </div>
+
+      <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
+          <Building2 className="w-5 h-5 text-brand-600" />
+          <h3 className="text-sm font-bold text-slate-900">Workspace Identity</h3>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div><label className="block text-slate-500 font-semibold mb-1">Company</label><input readOnly value={demoCompany} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700" /></div>
+          <div><label className="block text-slate-500 font-semibold mb-1">Demo User</label><input readOnly value={demoName} className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-700" /></div>
+        </div>
       </div>
 
       {/* Model & AI Settings Card */}
