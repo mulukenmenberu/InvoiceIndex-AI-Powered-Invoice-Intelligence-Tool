@@ -77,14 +77,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     payload = await response.json() as ApiEnvelope<T>;
   } catch {
     if (response.status === 404) {
-      throw new Error(`API route not found (404): ${path}. Verify VITE_API_BASE_URL points to the deployed API Gateway stage and redeploy Amplify.`);
+      throw new Error(`API route not found (404): ${path}. Verify the backend deployed and produced amplify_outputs.json, or set VITE_API_BASE_URL explicitly, then redeploy Amplify.`);
     }
     throw new Error(`API returned a non-JSON response (${response.status})`);
   }
 
   if (!response.ok || !payload.success) {
     if (response.status === 404) {
-      throw new Error(`API route not found (404): ${path}. Verify VITE_API_BASE_URL points to the deployed API Gateway stage and redeploy Amplify.`);
+      throw new Error(`API route not found (404): ${path}. Verify the backend deployed and produced amplify_outputs.json, or set VITE_API_BASE_URL explicitly, then redeploy Amplify.`);
     }
     throw new Error(payload.error?.message || `API request failed (${response.status})`);
   }

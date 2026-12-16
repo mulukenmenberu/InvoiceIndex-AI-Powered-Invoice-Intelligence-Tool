@@ -88,18 +88,35 @@ const commonLambdaProps: lambdaPython.PythonFunctionProps = {
     BEDROCK_MODEL_ID: bedrockModelId,
     BEDROCK_REGION: bedrockRegion,
   },
+  bundling: {
+    // Install declared dependencies and copy only the application source tree.
+    // The construct's default command rsyncs the entire entry directory, which
+    // would package backend/.venv, caches, tests, and other local artifacts.
+    command: [
+      'bash',
+      '-c',
+      [
+        'python -m pip install -r requirements.txt -t /asset-output',
+        'cp -a /asset-input/src /asset-output/src',
+        'find /asset-output/src -type d -name __pycache__ -exec rm -rf {} +',
+        'find /asset-output -type f -name "*.pyc" -delete',
+      ].join(' && '),
+    ],
+  },
 };
+const processOverrides = { timeout: cdk.Duration.seconds(120), memorySize: 2048 };
 
-function pythonHandler(name: string, index: string) {
+function pythonHandler(name: string, index: string, overrides?: { timeout?: cdk.Duration; memorySize?: number }) {
   return new lambdaPython.PythonFunction(stack, name, {
     ...commonLambdaProps,
     index,
+    ...overrides,
   });
 }
 
 const authFunction = pythonHandler('InvoiceIndexAuthFunction', 'src/functions/auth/handler.py');
 const uploadFunction = pythonHandler('InvoiceIndexUploadFunction', 'src/functions/upload_invoice/handler.py');
-const processFunction = pythonHandler('InvoiceIndexProcessFunction', 'src/functions/process_invoice/handler.py');
+const processFunction = pythonHandler('InvoiceIndexProcessFunction', 'src/functions/process_invoice/handler.py', processOverrides);
 const searchFunction = pythonHandler('InvoiceIndexSearchFunction', 'src/functions/search_invoices/handler.py');
 const getFunction = pythonHandler('InvoiceIndexGetFunction', 'src/functions/get_invoice/handler.py');
 const deleteFunction = pythonHandler('InvoiceIndexDeleteFunction', 'src/functions/delete_invoice/handler.py');
@@ -110,6 +127,9 @@ for (const fn of functions) {
   usersTable.grantReadWriteData(fn);
   invoicesTable.grantReadWriteData(fn);
   jwtSecret.grantRead(fn);
+  // The JWT secret is encrypted with the custom CMK, so Lambda also needs
+  // kms:Decrypt to read it at cold start.
+  encryptionKey.grantDecrypt(fn);
   fn.addToRolePolicy(new iam.PolicyStatement({
     actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
     resources: ['*'],

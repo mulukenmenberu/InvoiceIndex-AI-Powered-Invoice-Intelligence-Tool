@@ -6,3 +6,5 @@ node_modules
 .env
 .env.*
 !.env.example
+amplify_outputs.json
+frontend/src/amplify_outputs.json
