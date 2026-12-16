@@ -1,104 +1,90 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Search, 
   UploadCloud, 
-  Trash2 
+  Trash2,
+  Eye,
+  ExternalLink,
+  X
 } from 'lucide-react';
 import { InvoiceRecord } from '../../types';
+import { api, InvoiceResponse } from '../../services/api';
 
 interface InvoiceListViewProps {
   onOpenUpload: () => void;
 }
 
-const MOCK_INVOICES: InvoiceRecord[] = [
-  {
-    id: 'inv-01',
-    invoiceNumber: 'INV-2024-8842',
-    vendorName: 'Amazon Web Services (AWS)',
-    issueDate: '2024-08-15',
-    dueDate: '2024-09-15',
-    currency: 'USD',
-    subtotal: 1474.00,
-    taxAmount: 368.50,
-    totalAmount: 1842.50,
-    status: 'processed',
-    confidenceScore: 99.6,
-    fileKey: 'invoices/2024/08/aws-august.pdf',
-    lineItems: [
-      { id: 'li-1', description: 'Amazon EC2 compute instances - US-East', quantity: 4, unitPrice: 235.00, amount: 940.00 },
-      { id: 'li-2', description: 'Amazon S3 Standard Storage & Data Transfer', quantity: 1, unitPrice: 534.00, amount: 534.00 },
-    ],
-  },
-  {
-    id: 'inv-02',
-    invoiceNumber: 'INV-990231',
-    vendorName: 'Dell Technologies Enterprise',
-    issueDate: '2024-07-22',
-    dueDate: '2024-08-22',
-    currency: 'USD',
-    subtotal: 6844.50,
-    taxAmount: 1605.50,
-    totalAmount: 8450.00,
-    status: 'processed',
-    confidenceScore: 99.8,
-    fileKey: 'invoices/2024/07/dell-workstations.pdf',
-    lineItems: [
-      { id: 'li-3', description: 'Dell Precision 5680 Workstation i9 64GB', quantity: 2, unitPrice: 3600.00, amount: 7200.00 },
-      { id: 'li-4', description: 'Extended 3-Year ProSupport Plus Warranty', quantity: 2, unitPrice: 625.00, amount: 1250.00 },
-    ],
-  },
-  {
-    id: 'inv-03',
-    invoiceNumber: 'DD-55102',
-    vendorName: 'Datadog Observability Corp',
-    issueDate: '2024-07-31',
-    dueDate: '2024-08-31',
-    currency: 'USD',
-    subtotal: 620.00,
-    taxAmount: 0.00,
-    totalAmount: 620.00,
-    status: 'processed',
-    confidenceScore: 98.9,
-    fileKey: 'invoices/2024/07/datadog-apm.pdf',
-    lineItems: [
-      { id: 'li-5', description: 'Infrastructure Pro Host Units', quantity: 25, unitPrice: 15.00, amount: 375.00 },
-      { id: 'li-6', description: 'APM & Continuous Profiler Ingest', quantity: 1, unitPrice: 245.00, amount: 245.00 },
-    ],
-  },
-  {
-    id: 'inv-04',
-    invoiceNumber: 'GCP-009941',
-    vendorName: 'Google Cloud EMEA Ltd',
-    issueDate: '2024-06-30',
-    dueDate: '2024-07-30',
-    currency: 'USD',
-    subtotal: 2600.33,
-    taxAmount: 520.07,
-    totalAmount: 3120.40,
-    status: 'processed',
-    confidenceScore: 99.2,
-    fileKey: 'invoices/2024/06/google-cloud.pdf',
-    lineItems: [
-      { id: 'li-7', description: 'Google Kubernetes Engine (GKE) Cluster Management', quantity: 1, unitPrice: 1420.00, amount: 1420.00 },
-      { id: 'li-8', description: 'BigQuery Analysis & Storage Units', quantity: 1, unitPrice: 1180.33, amount: 1180.33 },
-    ],
-  },
-];
+function toInvoiceRecord(invoice: InvoiceResponse): InvoiceRecord {
+  return {
+    id: invoice.invoice_id,
+    invoiceNumber: invoice.invoice_number,
+    vendorName: invoice.vendor_name,
+    issueDate: invoice.issue_date || '',
+    dueDate: invoice.due_date || '',
+    currency: invoice.currency,
+    subtotal: invoice.subtotal,
+    taxAmount: invoice.tax_amount,
+    totalAmount: invoice.total_amount,
+    status: invoice.status.toLowerCase() as InvoiceRecord['status'],
+    confidenceScore: invoice.confidence_score,
+    fileKey: invoice.s3_key,
+    lineItems: invoice.line_items.map((item, index) => ({
+      id: `${invoice.invoice_id}-${index}`,
+      description: item.description,
+      quantity: item.quantity,
+      unitPrice: item.unit_price,
+      amount: item.amount,
+    })),
+  };
+}
 
 export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }) => {
-  const [invoices, setInvoices] = useState<InvoiceRecord[]>(MOCK_INVOICES);
+  const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    api.listInvoices().then((response) => {
+      if (!active) return;
+      const mapped = response.items.map(toInvoiceRecord);
+      setInvoices(mapped);
+    }).catch((error) => {
+      if (active) setLoadError(error instanceof Error ? error.message : 'Unable to load invoices');
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false };
+  }, []);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
+  const [viewInvoice, setViewInvoice] = useState<InvoiceResponse | null>(null);
+  const [viewLoading, setViewLoading] = useState(false);
 
   const filtered = invoices.filter((inv) =>
     inv.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     inv.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleDelete = (id: string) => {
-    setInvoices(invoices.filter((i) => i.id !== id));
-    if (selectedInvoice?.id === id) {
-      setSelectedInvoice(null);
+  const handleView = async (id: string) => {
+    setViewLoading(true);
+    setViewInvoice(null);
+    try {
+      setViewInvoice(await api.getInvoice(id));
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Unable to open invoice');
+    } finally {
+      setViewLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await api.deleteInvoice(id);
+      setInvoices((current) => current.filter((invoice) => invoice.id !== id));
+      if (selectedInvoice?.id === id) setSelectedInvoice(null);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Unable to delete invoice');
     }
   };
 
@@ -138,6 +124,9 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
         </div>
       </div>
 
+      {loading && <div className="text-xs text-slate-500">Loading invoices from AWS...</div>}
+      {loadError && <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{loadError}</div>}
+
       {/* Table & Detail Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
@@ -176,6 +165,14 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                       </span>
                     </td>
                     <td className="p-3.5 text-right" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={() => handleView(inv.id)}
+                        title="View invoice"
+                        className="p-1 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
                       <button
                         onClick={() => handleDelete(inv.id)}
                         title="Delete invoice"
@@ -183,6 +180,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -244,6 +242,61 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
         )}
 
       </div>
+
+      {(viewLoading || viewInvoice) && (
+        <div className="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-5xl h-[85vh] shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900">{viewInvoice?.vendor_name || 'Invoice'}</h3>
+                <p className="text-[11px] text-slate-500 font-mono">{viewInvoice?.invoice_number || 'Loading invoice...'}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {viewInvoice?.document_url && (
+                  <a
+                    href={viewInvoice.document_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center gap-1.5"
+                  >
+                    Open document <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                <button
+                  onClick={() => { setViewInvoice(null); setViewLoading(false); }}
+                  className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+                  aria-label="Close invoice preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {viewLoading ? (
+              <div className="flex-1 flex items-center justify-center text-sm text-slate-500">Loading secure document preview...</div>
+            ) : viewInvoice?.document_url ? (
+              <iframe title="Invoice document" src={viewInvoice.document_url} className="flex-1 w-full border-0 bg-slate-100" />
+            ) : (
+              <div className="flex-1 overflow-y-auto p-6 bg-slate-50">
+                <div className="max-w-2xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+                  <div className="text-center pb-4 border-b border-slate-100">
+                    <h4 className="text-lg font-extrabold text-slate-900">{viewInvoice?.vendor_name}</h4>
+                    <p className="text-xs text-slate-500">{viewInvoice?.invoice_number}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="p-3 bg-slate-50 rounded-xl"><span className="block text-slate-400">Date</span><strong>{viewInvoice?.issue_date || 'Unavailable'}</strong></div>
+                    <div className="p-3 bg-slate-50 rounded-xl"><span className="block text-slate-400">Total</span><strong>{viewInvoice?.currency} {viewInvoice?.total_amount.toFixed(2)}</strong></div>
+                  </div>
+                  {viewInvoice?.raw_summary && <p className="text-xs text-slate-600 bg-slate-50 rounded-xl p-3">{viewInvoice.raw_summary}</p>}
+                  {!viewInvoice?.document_url && localStorage.getItem('invoiceindex_access_token') === 'local-demo-session' && (
+                    <p className="text-xs text-slate-400 text-center">Original document preview is available in AWS deployment.</p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
     </div>
   );

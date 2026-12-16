@@ -25,7 +25,7 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
         return error_response("Unauthorized: Valid authentication required", status_code=401)
 
     path_params = event.get("pathParameters") or {}
-    invoice_id = path_params.get("id") or path_params.get("invoice_id")
+    invoice_id = path_params.get("id") or path_params.get("invoice_id") or path_params.get("invoiceId")
 
     if not invoice_id:
         return error_response("Missing invoice id path parameter", status_code=400)
