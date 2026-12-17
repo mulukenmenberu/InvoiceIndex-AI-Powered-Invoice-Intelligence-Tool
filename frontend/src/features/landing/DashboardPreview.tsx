@@ -18,7 +18,17 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
   const [activeTab, setActiveTab] = useState<'invoices' | 'search'>('invoices');
 
   return (
-    <section className="py-24 relative bg-white border-t border-slate-100">
+    <section className="py-24 relative bg-white overflow-hidden">
+      {/* Transition layer: bleeds the hero lavender into white over ~120px at the very top */}
+      <div
+        className="absolute inset-x-0 top-0 h-32 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(to bottom, rgba(199,210,254,0.28) 0%, rgba(224,231,255,0.12) 45%, rgba(255,255,255,0) 100%)',
+        }}
+        aria-hidden="true"
+      />
+
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         
         {/* Header */}
@@ -35,8 +45,19 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
           </p>
         </div>
 
-        {/* Dashboard Shell Frame */}
-        <div className="rounded-3xl border border-slate-200 bg-slate-900 shadow-2xl p-2 sm:p-4 max-w-5xl mx-auto overflow-hidden">
+        {/* Dashboard Shell Frame — ambient glow sits behind, not inside the frame */}
+        <div className="relative max-w-5xl mx-auto">
+          {/* Very soft ambient lavender pulse behind the frame only */}
+          <div
+            className="absolute -inset-6 rounded-[3rem] pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(ellipse 80% 60% at 50% 50%, rgba(199,210,254,0.22) 0%, rgba(255,255,255,0) 70%)',
+            }}
+            aria-hidden="true"
+          />
+
+        <div className="rounded-3xl border border-slate-200 bg-slate-900 shadow-2xl p-2 sm:p-4 overflow-hidden relative z-10">
           
           {/* Window Control Bar */}
           <div className="flex items-center justify-between px-3 py-2 text-slate-400 text-xs border-b border-slate-800 mb-3">
@@ -201,7 +222,8 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
 
             </div>
           </div>
-        </div>
+        </div>{/* end dashboard frame */}
+        </div>{/* end glow wrapper */}
 
       </div>
     </section>
