@@ -71,7 +71,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden mt-3 max-w-sm mx-auto glass-card rounded-2xl p-5 shadow-xl border border-slate-200/80 animate-in fade-in slide-in-from-top-2">
+        <div className="md:hidden mt-3 max-w-sm mx-auto rounded-2xl p-5 shadow-xl animate-in fade-in slide-in-from-top-2"
+          style={{
+            background: 'rgba(238, 240, 251, 0.72)',
+            backdropFilter: 'blur(28px) saturate(1.4)',
+            WebkitBackdropFilter: 'blur(28px) saturate(1.4)',
+            border: '1px solid rgba(199, 210, 254, 0.50)',
+            boxShadow: '0 8px 32px -6px rgba(99,102,241,0.12), 0 1px 3px -1px rgba(15,23,42,0.07), inset 0 1px 0 rgba(255,255,255,0.65)',
+          }}
+        >
           <div className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <a
