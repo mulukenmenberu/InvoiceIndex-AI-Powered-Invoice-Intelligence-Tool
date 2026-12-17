@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
 import { 
-  FileText, 
-  Search, 
   UploadCloud, 
-  Settings, 
-  LayoutDashboard, 
   ArrowLeft, 
   Bell, 
   ExternalLink,
   LogOut,
-  Receipt
 } from 'lucide-react';
 import { OverviewView } from './OverviewView';
 import { InvoiceListView } from '../invoices/InvoiceListView';
@@ -19,6 +14,7 @@ import { SettingsView } from './SettingsView';
 import { UploadModal } from '../invoices/UploadModal';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
 import { api } from '../../services/api';
+import { NAV_ITEMS } from './navItems';
 
 interface DashboardLayoutProps {
   onBackToLanding: () => void;
@@ -68,64 +64,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
 
           {/* Navigation Links */}
           <nav className="space-y-1 text-xs font-semibold">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
-                activeTab === 'overview'
-                  ? 'bg-brand-50 text-brand-700 shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4 text-brand-600" />
-              <span>Dashboard Overview</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('invoices')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
-                activeTab === 'invoices'
-                  ? 'bg-brand-50 text-brand-700 shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <FileText className="w-4 h-4 text-brand-600" />
-              <span>Invoices</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('taxes')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
-                activeTab === 'taxes'
-                  ? 'bg-brand-50 text-brand-700 shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <Receipt className="w-4 h-4 text-brand-600" />
-              <span>Taxes &amp; VAT</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('search')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
-                activeTab === 'search'
-                  ? 'bg-brand-50 text-brand-700 shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <Search className="w-4 h-4 text-brand-600" />
-              <span>Content-Based Search</span>
-            </button>
-
-            <button
-              onClick={() => setActiveTab('settings')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
-                activeTab === 'settings'
-                  ? 'bg-brand-50 text-brand-700 shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`}
-            >
-              <Settings className="w-4 h-4 text-brand-600" />
-              <span>Settings</span>
-            </button>
+            {NAV_ITEMS.map(({ tab, label, icon: Icon }) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
+                  activeTab === tab
+                    ? 'bg-brand-50 text-brand-700 shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="w-4 h-4 text-brand-600" />
+                <span>{label}</span>
+              </button>
+            ))}
           </nav>
         </div>
 
