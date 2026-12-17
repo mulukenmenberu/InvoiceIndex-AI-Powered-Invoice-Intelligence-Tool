@@ -43,7 +43,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
 
     if (!api.isConfigured()) {
       setStatus('error');
-      setError('The API endpoint is not configured. Set VITE_API_BASE_URL and redeploy Amplify Hosting.');
+      setError('The API endpoint is not configured. Deploy the Amplify backend or set VITE_API_BASE_URL, then redeploy.');
       return;
     }
 

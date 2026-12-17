@@ -1,7 +1,27 @@
 import { config } from '../lib/config';
 
 const TOKEN_KEY = 'invoiceindex_access_token';
+const TOKEN_SET_AT_KEY = 'invoiceindex_token_set_at';
 const LOCAL_DEMO_TOKEN = 'local-demo-session';
+// Mirrors JWT_EXPIRATION_MINUTES (1440) on the backend.
+const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
+
+function persistSession(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(TOKEN_SET_AT_KEY, String(Date.now()));
+}
+
+export function hasValidSession(): boolean {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return false;
+  const setAt = Number(localStorage.getItem(TOKEN_SET_AT_KEY));
+  if (!Number.isFinite(setAt) || Date.now() - setAt >= SESSION_DURATION_MS) {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_SET_AT_KEY);
+    return false;
+  }
+  return true;
+}
 
 const isLocalDemoSession = () => localStorage.getItem(TOKEN_KEY) === LOCAL_DEMO_TOKEN;
 
@@ -77,25 +97,40 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     payload = await response.json() as ApiEnvelope<T>;
   } catch {
     if (response.status === 404) {
-      throw new Error(`API route not found (404): ${path}. Verify VITE_API_BASE_URL points to the deployed API Gateway stage and redeploy Amplify.`);
+      throw new Error(`API route not found (404): ${path}. Verify the backend deployed and produced amplify_outputs.json, or set VITE_API_BASE_URL explicitly, then redeploy Amplify.`);
     }
     throw new Error(`API returned a non-JSON response (${response.status})`);
   }
 
   if (!response.ok || !payload.success) {
     if (response.status === 404) {
-      throw new Error(`API route not found (404): ${path}. Verify VITE_API_BASE_URL points to the deployed API Gateway stage and redeploy Amplify.`);
+      throw new Error(`API route not found (404): ${path}. Verify the backend deployed and produced amplify_outputs.json, or set VITE_API_BASE_URL explicitly, then redeploy Amplify.`);
     }
     throw new Error(payload.error?.message || `API request failed (${response.status})`);
   }
   return payload.data as T;
 }
 
+export interface InvoiceListOptions {
+  query?: string;
+  vendor?: string;
+  status?: string;
+  minAmount?: number;
+  maxAmount?: number;
+  limit?: number;
+}
 export const api = {
-  startLocalDemo: (fullName: string, email: string) => {
-    if (fullName.trim().toLowerCase() === 'demo' && email.trim().toLowerCase() === 'demo@demo.com') {
-      localStorage.setItem(TOKEN_KEY, LOCAL_DEMO_TOKEN);
-      sessionStorage.setItem('invoiceindex_demo_name', fullName.trim());
+  startLocalDemo: (email: string, fullName?: string) => {
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedFullName = (fullName || '').trim().toLowerCase();
+    const isDemoAccount =
+      normalizedEmail === 'demo' ||
+      normalizedEmail === 'demo@demo.com' ||
+      normalizedFullName === 'demo';
+    if (isDemoAccount) {
+      persistSession(LOCAL_DEMO_TOKEN);
+      sessionStorage.setItem('invoiceindex_demo_name', normalizedFullName === 'demo' ? 'Demo User' : (fullName || 'Demo User').trim());
+      sessionStorage.setItem('invoiceindex_demo_email', 'demo@demo.com');
       return true;
     }
     return false;
@@ -106,7 +141,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ full_name: fullName, email, password }),
     }).then((session) => {
-      localStorage.setItem(TOKEN_KEY, session.access_token);
+      persistSession(session.access_token);
+      sessionStorage.setItem('invoiceindex_demo_email', session.email);
       return session;
     }),
 
@@ -115,21 +151,39 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }).then((session) => {
-      localStorage.setItem(TOKEN_KEY, session.access_token);
+      persistSession(session.access_token);
+      sessionStorage.setItem('invoiceindex_demo_email', session.email);
       return session;
     }),
 
-  logout: () => localStorage.removeItem(TOKEN_KEY),
+  logout: () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_SET_AT_KEY);
+  },
 
-  listInvoices: (query = '') => {
+  listInvoices: (options: string | InvoiceListOptions = '') => {
+    const normalizedQuery = typeof options === 'string'
+      ? options.trim().toLowerCase()
+      : (options.query || '').trim().toLowerCase();
     if (isLocalDemoSession()) {
-      const normalized = query.trim().toLowerCase();
-      const items = normalized
-        ? localDemoInvoices.filter((invoice) => JSON.stringify(invoice).toLowerCase().includes(normalized))
+      const items = normalizedQuery
+        ? localDemoInvoices.filter((invoice) => JSON.stringify(invoice).toLowerCase().includes(normalizedQuery))
         : [...localDemoInvoices];
-      return Promise.resolve({ query, total_matches: items.length, items });
+      return Promise.resolve({ query: normalizedQuery, total_matches: items.length, items });
     }
-    return request<SearchResponse>(`/invoices/search?q=${encodeURIComponent(query)}&limit=100`);
+    let params = new URLSearchParams();
+    if (typeof options === 'string') {
+      if (normalizedQuery) params.set('q', normalizedQuery);
+      params.set('limit', '100');
+    } else {
+      if (options.query) params.set('q', options.query);
+      if (options.vendor) params.set('vendor', options.vendor);
+      if (options.status) params.set('status', options.status);
+      if (typeof options.minAmount === 'number') params.set('min_amount', String(options.minAmount));
+      if (typeof options.maxAmount === 'number') params.set('max_amount', String(options.maxAmount));
+      params.set('limit', String(options.limit ?? 100));
+    }
+    return request<SearchResponse>(`/invoices/search?${params.toString()}`);
   },
 
   getInvoice: (invoiceId: string) => {
@@ -233,11 +287,17 @@ export interface UploadResponse {
   expires_in_seconds: number;
 }
 
+export interface TaxBreakdown {
+  tax_type: string;
+  rate_percentage: number;
+  amount: number;
+}
 export interface InvoiceResponse {
   invoice_id: string;
   user_id: string;
   invoice_number: string;
   vendor_name: string;
+  vendor_tax_id?: string | null;
   issue_date: string;
   due_date?: string;
   currency: string;
@@ -247,6 +307,9 @@ export interface InvoiceResponse {
   status: 'UPLOADED' | 'PROCESSING' | 'PROCESSED' | 'FAILED';
   confidence_score: number;
   line_items: Array<{ description: string; quantity: number; unit_price: number; amount: number; sku?: string }>;
+  tax_breakdowns?: TaxBreakdown[];
+  document_title?: string | null;
+  key_value_pairs?: Record<string, unknown>;
   s3_key: string;
   document_url?: string;
   raw_summary?: string;
