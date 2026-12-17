@@ -4,8 +4,8 @@ frontend:
     preBuild:
       commands:
         - if [ -f amplify_outputs.json ]; then cp amplify_outputs.json frontend/src/amplify_outputs.json; fi
-        - npm ci
-        - npm --prefix frontend ci
+        - npm install
+        - npm --prefix frontend install
     build:
       commands:
         - npm run build
@@ -16,13 +16,18 @@ frontend:
   cache:
     paths:
       - node_modules/**/*
-      - frontend/node_modules/**/*
 backend:
   phases:
     build:
       commands:
         - test -n "$BEDROCK_MODEL_ID"
         - test -n "$BEDROCK_REGION"
-        - npm ci
+        - npm install
+        - npm install @parcel/watcher-linux-x64-glibc --no-save
+        # Pre-build Lambda asset into backend/dist so CDK needs no Docker
+        - python3 -m pip install -r backend/requirements.txt -t backend/dist/ --quiet
+        - cp -r backend/src backend/dist/src
+        - find backend/dist/src -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
+        - find backend/dist -name "*.pyc" -delete 2>/dev/null || true
         - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
         - if [ -f amplify_outputs.json ]; then cp amplify_outputs.json frontend/src/amplify_outputs.json; fi

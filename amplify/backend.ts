@@ -1,10 +1,18 @@
+/**
+ * InvoiceIndex Amplify Gen 2 backend definition.
+ *
+ * Lambda packaging strategy (no Docker required):
+ *   The amplify.yml backend phase runs `pip install -r backend/requirements.txt`
+ *   into `backend/dist/` and copies `backend/src` there BEFORE CDK runs.
+ *   Every Lambda is created with lambda.Code.fromAsset('backend/dist') so CDK
+ *   just zips a pre-built directory — zero Docker dependency.
+ */
 import * as cdk from 'aws-cdk-lib';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as kms from 'aws-cdk-lib/aws-kms';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
-import * as lambdaPython from '@aws-cdk/aws-lambda-python-alpha';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3Notifications from 'aws-cdk-lib/aws-s3-notifications';
 import * as secretsmanager from 'aws-cdk-lib/aws-secretsmanager';
@@ -14,14 +22,12 @@ const backend = defineBackend({});
 const stack = backend.createStack('InvoiceIndexResources');
 
 const bedrockModelId = process.env.BEDROCK_MODEL_ID;
-const bedrockRegion = process.env.BEDROCK_REGION;
+const bedrockRegion  = process.env.BEDROCK_REGION;
 
-if (!bedrockModelId) {
-  throw new Error('BEDROCK_MODEL_ID must be set in the Amplify environment variables');
-}
-if (!bedrockRegion) {
-  throw new Error('BEDROCK_REGION must be set in the Amplify environment variables');
-}
+if (!bedrockModelId) throw new Error('BEDROCK_MODEL_ID must be set in the Amplify environment variables');
+if (!bedrockRegion)  throw new Error('BEDROCK_REGION must be set in the Amplify environment variables');
+
+// ── Infrastructure ────────────────────────────────────────────────────────────
 
 const encryptionKey = new kms.Key(stack, 'InvoiceIndexEncryptionKey', {
   enableKeyRotation: true,
@@ -53,7 +59,7 @@ const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTable', {
 
 const invoicesTable = new dynamodb.Table(stack, 'InvoiceIndexInvoicesTable', {
   partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
-  sortKey: { name: 'sk', type: dynamodb.AttributeType.STRING },
+  sortKey:      { name: 'sk', type: dynamodb.AttributeType.STRING },
   encryption: dynamodb.TableEncryption.CUSTOMER_MANAGED,
   encryptionKey,
   billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
@@ -72,75 +78,76 @@ const jwtSecret = new secretsmanager.Secret(stack, 'InvoiceIndexJwtSecret', {
   encryptionKey,
 });
 
-const commonLambdaProps: lambdaPython.PythonFunctionProps = {
-  runtime: lambda.Runtime.PYTHON_3_11,
-  entry: 'backend',
-  index: 'src/functions/auth/handler.py',
-  timeout: cdk.Duration.seconds(30),
-  memorySize: 1024,
-  environment: {
-    APP_ENV: 'staging',
-    AWS_REGION: stack.region,
-    S3_INVOICE_BUCKET: invoicesBucket.bucketName,
-    DYNAMODB_INVOICE_TABLE: invoicesTable.tableName,
-    DYNAMODB_USER_TABLE: usersTable.tableName,
-    JWT_SECRET_NAME: jwtSecret.secretName,
-    BEDROCK_MODEL_ID: bedrockModelId,
-    BEDROCK_REGION: bedrockRegion,
-  },
-  bundling: {
-    // Install declared dependencies and copy only the application source tree.
-    // The construct's default command rsyncs the entire entry directory, which
-    // would package backend/.venv, caches, tests, and other local artifacts.
-    command: [
-      'bash',
-      '-c',
-      [
-        'python -m pip install -r requirements.txt -t /asset-output',
-        'cp -a /asset-input/src /asset-output/src',
-        'find /asset-output/src -type d -name __pycache__ -exec rm -rf {} +',
-        'find /asset-output -type f -name "*.pyc" -delete',
-      ].join(' && '),
-    ],
-  },
-};
-const processOverrides = { timeout: cdk.Duration.seconds(120), memorySize: 2048 };
+// ── Lambda code asset ────────────────────────────────────────────────────────
+// backend/dist/ is created by amplify.yml before CDK runs:
+//   pip install -r backend/requirements.txt -t backend/dist/
+//   cp -r backend/src backend/dist/src
+// No Docker bundling — CDK just zips the pre-built directory.
+const lambdaCode = lambda.Code.fromAsset('backend/dist');
 
-function pythonHandler(name: string, index: string, overrides?: { timeout?: cdk.Duration; memorySize?: number }) {
-  return new lambdaPython.PythonFunction(stack, name, {
-    ...commonLambdaProps,
-    index,
+const commonEnv = {
+  APP_ENV:               'staging',
+  AWS_ACCOUNT_REGION:    stack.region,
+  S3_INVOICE_BUCKET:     invoicesBucket.bucketName,
+  DYNAMODB_INVOICE_TABLE: invoicesTable.tableName,
+  DYNAMODB_USER_TABLE:   usersTable.tableName,
+  JWT_SECRET_NAME:       jwtSecret.secretName,
+  BEDROCK_MODEL_ID:      bedrockModelId,
+  BEDROCK_REGION:        bedrockRegion,
+  POWERTOOLS_SERVICE_NAME: 'invoiceindex-backend',
+};
+
+function makeHandler(
+  id: string,
+  handlerModule: string,
+  overrides: Partial<lambda.FunctionProps> = {},
+): lambda.Function {
+  return new lambda.Function(stack, id, {
+    runtime:     lambda.Runtime.PYTHON_3_11,
+    code:        lambdaCode,
+    handler:     handlerModule,   // e.g. "src.functions.auth.handler.handler"
+    timeout:     cdk.Duration.seconds(30),
+    memorySize:  1024,
+    environment: commonEnv,
     ...overrides,
   });
 }
 
-const authFunction = pythonHandler('InvoiceIndexAuthFunction', 'src/functions/auth/handler.py');
-const uploadFunction = pythonHandler('InvoiceIndexUploadFunction', 'src/functions/upload_invoice/handler.py');
-const processFunction = pythonHandler('InvoiceIndexProcessFunction', 'src/functions/process_invoice/handler.py', processOverrides);
-const searchFunction = pythonHandler('InvoiceIndexSearchFunction', 'src/functions/search_invoices/handler.py');
-const getFunction = pythonHandler('InvoiceIndexGetFunction', 'src/functions/get_invoice/handler.py');
-const deleteFunction = pythonHandler('InvoiceIndexDeleteFunction', 'src/functions/delete_invoice/handler.py');
+const authFunction    = makeHandler('InvoiceIndexAuthFunction',    'src.functions.auth.handler.handler');
+const uploadFunction  = makeHandler('InvoiceIndexUploadFunction',  'src.functions.upload_invoice.handler.handler');
+const processFunction = makeHandler('InvoiceIndexProcessFunction', 'src.functions.process_invoice.handler.handler', {
+  timeout:    cdk.Duration.seconds(120),
+  memorySize: 2048,
+});
+const searchFunction  = makeHandler('InvoiceIndexSearchFunction',  'src.functions.search_invoices.handler.handler');
+const getFunction     = makeHandler('InvoiceIndexGetFunction',     'src.functions.get_invoice.handler.handler');
+const deleteFunction  = makeHandler('InvoiceIndexDeleteFunction',  'src.functions.delete_invoice.handler.handler');
 
-const functions = [authFunction, uploadFunction, processFunction, searchFunction, getFunction, deleteFunction];
-for (const fn of functions) {
+// ── IAM grants ───────────────────────────────────────────────────────────────
+
+const allFunctions = [authFunction, uploadFunction, processFunction, searchFunction, getFunction, deleteFunction];
+
+for (const fn of allFunctions) {
   invoicesBucket.grantReadWrite(fn);
   usersTable.grantReadWriteData(fn);
   invoicesTable.grantReadWriteData(fn);
   jwtSecret.grantRead(fn);
-  // The JWT secret is encrypted with the custom CMK, so Lambda also needs
-  // kms:Decrypt to read it at cold start.
-  encryptionKey.grantDecrypt(fn);
+  encryptionKey.grantDecrypt(fn);   // needed to read KMS-encrypted secret at cold start
   fn.addToRolePolicy(new iam.PolicyStatement({
-    actions: ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
+    actions:   ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
     resources: ['*'],
   }));
 }
+
+// ── S3 trigger ───────────────────────────────────────────────────────────────
 
 invoicesBucket.addEventNotification(
   s3.EventType.OBJECT_CREATED,
   new s3Notifications.LambdaDestination(processFunction),
   { prefix: 'raw/' },
 );
+
+// ── API Gateway ───────────────────────────────────────────────────────────────
 
 const api = new apigateway.RestApi(stack, 'InvoiceIndexApi', {
   restApiName: 'InvoiceIndex',
@@ -156,27 +163,28 @@ function addRoute(path: string, method: string, fn: lambda.Function) {
   const parts = path.split('/').filter(Boolean);
   let resource = api.root;
   for (const part of parts) {
-    const childName = part.replace('{', '').replace('}', '');
     resource = resource.getResource(part) ?? resource.addResource(part);
   }
   resource.addMethod(method, new apigateway.LambdaIntegration(fn));
 }
 
-addRoute('auth/login', 'POST', authFunction);
-addRoute('auth/register', 'POST', authFunction);
-addRoute('auth/signup', 'POST', authFunction);
-addRoute('auth/me', 'GET', authFunction);
-addRoute('invoices/upload', 'POST', uploadFunction);
-addRoute('invoices/search', 'GET', searchFunction);
-addRoute('invoices', 'GET', searchFunction);
-addRoute('invoices/{invoiceId}', 'GET', getFunction);
-addRoute('invoices/{invoiceId}', 'DELETE', deleteFunction);
+addRoute('auth/login',            'POST',   authFunction);
+addRoute('auth/register',         'POST',   authFunction);
+addRoute('auth/signup',           'POST',   authFunction);
+addRoute('auth/me',               'GET',    authFunction);
+addRoute('invoices/upload',       'POST',   uploadFunction);
+addRoute('invoices/search',       'GET',    searchFunction);
+addRoute('invoices',              'GET',    searchFunction);
+addRoute('invoices/{invoiceId}',  'GET',    getFunction);
+addRoute('invoices/{invoiceId}',  'DELETE', deleteFunction);
+
+// ── Outputs (picked up by amplify.yml to set VITE_API_BASE_URL) ──────────────
 
 backend.addOutput({
   custom: {
-    apiUrl: api.url,
+    apiUrl:             api.url,
     invoicesBucketName: invoicesBucket.bucketName,
-    usersTableName: usersTable.tableName,
-    invoicesTableName: invoicesTable.tableName,
+    usersTableName:     usersTable.tableName,
+    invoicesTableName:  invoicesTable.tableName,
   },
 });
