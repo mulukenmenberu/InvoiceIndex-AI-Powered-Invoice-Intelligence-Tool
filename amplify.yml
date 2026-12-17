@@ -4,8 +4,8 @@ frontend:
     preBuild:
       commands:
         - if [ -f amplify_outputs.json ]; then cp amplify_outputs.json frontend/src/amplify_outputs.json; fi
-        - npm ci
-        - npm --prefix frontend ci
+        - npm install
+        - npm --prefix frontend install
     build:
       commands:
         - npm run build
