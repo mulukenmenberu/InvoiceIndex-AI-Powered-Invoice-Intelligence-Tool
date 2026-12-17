@@ -23,7 +23,7 @@ export function App() {
 
   return (
     <div className="min-h-screen text-slate-900 bg-white selection:bg-brand-200 selection:text-brand-900">
-      {path === '/demo' ? (
+      {path === '/login' || path === '/demo' ? (
         <DemoEntryPage onBack={() => navigate('/')} />
       ) : requiresSession ? (
         localStorage.getItem('invoiceindex_access_token') ? (
@@ -32,7 +32,7 @@ export function App() {
           <DemoEntryPage onBack={() => navigate('/')} />
         )
       ) : (
-        <LandingPage onNavigateDashboard={() => navigate('/demo')} />
+        <LandingPage onNavigateDashboard={() => navigate('/login')} />
       )}
     </div>
   );

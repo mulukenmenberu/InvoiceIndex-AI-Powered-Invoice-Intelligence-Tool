@@ -91,11 +91,20 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return payload.data as T;
 }
 
+export interface InvoiceListOptions {
+  query?: string;
+  vendor?: string;
+  status?: string;
+  minAmount?: number;
+  maxAmount?: number;
+  limit?: number;
+}
 export const api = {
-  startLocalDemo: (fullName: string, email: string) => {
-    if (fullName.trim().toLowerCase() === 'demo' && email.trim().toLowerCase() === 'demo@demo.com') {
+  startLocalDemo: (email: string, fullName?: string) => {
+    if (email.trim().toLowerCase() === 'demo@demo.com') {
       localStorage.setItem(TOKEN_KEY, LOCAL_DEMO_TOKEN);
-      sessionStorage.setItem('invoiceindex_demo_name', fullName.trim());
+      sessionStorage.setItem('invoiceindex_demo_name', (fullName || 'Demo User').trim());
+      sessionStorage.setItem('invoiceindex_demo_email', 'demo@demo.com');
       return true;
     }
     return false;
@@ -107,6 +116,7 @@ export const api = {
       body: JSON.stringify({ full_name: fullName, email, password }),
     }).then((session) => {
       localStorage.setItem(TOKEN_KEY, session.access_token);
+      sessionStorage.setItem('invoiceindex_demo_email', session.email);
       return session;
     }),
 
@@ -116,20 +126,35 @@ export const api = {
       body: JSON.stringify({ email, password }),
     }).then((session) => {
       localStorage.setItem(TOKEN_KEY, session.access_token);
+      sessionStorage.setItem('invoiceindex_demo_email', session.email);
       return session;
     }),
 
   logout: () => localStorage.removeItem(TOKEN_KEY),
 
-  listInvoices: (query = '') => {
+  listInvoices: (options: string | InvoiceListOptions = '') => {
+    const normalizedQuery = typeof options === 'string'
+      ? options.trim().toLowerCase()
+      : (options.query || '').trim().toLowerCase();
     if (isLocalDemoSession()) {
-      const normalized = query.trim().toLowerCase();
-      const items = normalized
-        ? localDemoInvoices.filter((invoice) => JSON.stringify(invoice).toLowerCase().includes(normalized))
+      const items = normalizedQuery
+        ? localDemoInvoices.filter((invoice) => JSON.stringify(invoice).toLowerCase().includes(normalizedQuery))
         : [...localDemoInvoices];
-      return Promise.resolve({ query, total_matches: items.length, items });
+      return Promise.resolve({ query: normalizedQuery, total_matches: items.length, items });
     }
-    return request<SearchResponse>(`/invoices/search?q=${encodeURIComponent(query)}&limit=100`);
+    let params = new URLSearchParams();
+    if (typeof options === 'string') {
+      if (normalizedQuery) params.set('q', normalizedQuery);
+      params.set('limit', '100');
+    } else {
+      if (options.query) params.set('q', options.query);
+      if (options.vendor) params.set('vendor', options.vendor);
+      if (options.status) params.set('status', options.status);
+      if (typeof options.minAmount === 'number') params.set('min_amount', String(options.minAmount));
+      if (typeof options.maxAmount === 'number') params.set('max_amount', String(options.maxAmount));
+      params.set('limit', String(options.limit ?? 100));
+    }
+    return request<SearchResponse>(`/invoices/search?${params.toString()}`);
   },
 
   getInvoice: (invoiceId: string) => {
@@ -233,11 +258,17 @@ export interface UploadResponse {
   expires_in_seconds: number;
 }
 
+export interface TaxBreakdown {
+  tax_type: string;
+  rate_percentage: number;
+  amount: number;
+}
 export interface InvoiceResponse {
   invoice_id: string;
   user_id: string;
   invoice_number: string;
   vendor_name: string;
+  vendor_tax_id?: string | null;
   issue_date: string;
   due_date?: string;
   currency: string;
@@ -247,6 +278,9 @@ export interface InvoiceResponse {
   status: 'UPLOADED' | 'PROCESSING' | 'PROCESSED' | 'FAILED';
   confidence_score: number;
   line_items: Array<{ description: string; quantity: number; unit_price: number; amount: number; sku?: string }>;
+  tax_breakdowns?: TaxBreakdown[];
+  document_title?: string | null;
+  key_value_pairs?: Record<string, unknown>;
   s3_key: string;
   document_url?: string;
   raw_summary?: string;

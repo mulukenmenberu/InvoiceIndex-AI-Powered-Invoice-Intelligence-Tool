@@ -8,26 +8,29 @@ import {
   ArrowLeft, 
   Bell, 
   ExternalLink,
-  LogOut
+  LogOut,
+  Receipt
 } from 'lucide-react';
 import { OverviewView } from './OverviewView';
 import { InvoiceListView } from '../invoices/InvoiceListView';
+import { TaxesView } from '../taxes/TaxesView';
 import { SearchConsoleView } from '../search/SearchConsoleView';
 import { SettingsView } from './SettingsView';
 import { UploadModal } from '../invoices/UploadModal';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
+import { api } from '../../services/api';
 
 interface DashboardLayoutProps {
   onBackToLanding: () => void;
 }
 
-export type DashboardNavTab = 'overview' | 'invoices' | 'search' | 'settings';
+export type DashboardNavTab = 'overview' | 'invoices' | 'taxes' | 'search' | 'settings';
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLanding }) => {
   const [activeTab, setActiveTab] = useState<DashboardNavTab>('overview');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const demoName = sessionStorage.getItem('invoiceindex_demo_name') || 'Demo User';
-  const demoCompany = sessionStorage.getItem('invoiceindex_demo_company') || 'Demo Company';
+  const demoCompany = sessionStorage.getItem('invoiceindex_demo_company') || 'Personal Workspace';
   const demoInitial = demoName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
 
   return (
@@ -90,6 +93,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
             </button>
 
             <button
+              onClick={() => setActiveTab('taxes')}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
+                activeTab === 'taxes'
+                  ? 'bg-brand-50 text-brand-700 shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <Receipt className="w-4 h-4 text-brand-600" />
+              <span>Taxes &amp; VAT</span>
+            </button>
+            <button
               onClick={() => setActiveTab('search')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
                 activeTab === 'search'
@@ -140,7 +154,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
         <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <h1 className="text-base font-extrabold text-slate-900 capitalize">
-              {activeTab === 'overview' ? 'Overview' : activeTab === 'invoices' ? 'Invoice Management' : activeTab === 'search' ? 'Content Search' : 'Workspace Settings'}
+              {activeTab === 'overview' ? 'Overview' : activeTab === 'invoices' ? 'Invoice Management' : activeTab === 'taxes' ? 'Taxes & VAT' : activeTab === 'search' ? 'Content Search' : 'Workspace Settings'}
             </h1>
             <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">
               Live Demo
@@ -161,7 +175,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
               </div>
             </div>
             <button
-              onClick={onBackToLanding}
+              onClick={() => { api.logout(); window.location.assign('/login'); }}
               className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
               title="Log out"
               aria-label="Log out"
@@ -183,6 +197,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
           {activeTab === 'invoices' && (
             <InvoiceListView onOpenUpload={() => setIsUploadOpen(true)} />
           )}
+          {activeTab === 'taxes' && <TaxesView />}
           {activeTab === 'search' && <SearchConsoleView />}
           {activeTab === 'settings' && <SettingsView />}
         </main>
