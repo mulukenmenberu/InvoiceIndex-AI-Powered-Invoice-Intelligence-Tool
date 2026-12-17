@@ -12,11 +12,18 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Demo credentials (demo / demo in the email, or name "demo") always open the
+  // local dashboard session, regardless of password rules or API availability.
+  const isDemoAccount =
+    ['demo', 'demo@demo.com'].includes(email.trim().toLowerCase()) ||
+    (mode === 'signup' && name.trim().toLowerCase() === 'demo');
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
     setLoading(true);
     try {
+      // Always try the local demo session first so demo/demo works even when
+      // the API is unreachable or unconfigured.
       if (api.startLocalDemo(email, name)) {
         window.location.assign('/dashboard');
         return;
@@ -83,7 +90,7 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
           )}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Work email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full px-3 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+            <input type="text" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-full px-3 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
           </div>
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
@@ -91,9 +98,9 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={8}
-              placeholder="At least 8 characters"
+              required={!isDemoAccount}
+              minLength={isDemoAccount ? undefined : 8}
+              placeholder={isDemoAccount ? 'Any password works for the demo' : 'At least 8 characters'}
               className="w-full px-3 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30"
             />
           </div>
@@ -106,7 +113,7 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
         </form>
         {mode === 'signin' && (
           <p className="mt-4 text-[11px] text-slate-400 text-center">
-            Local preview demo: sign in with email <strong>demo@demo.com</strong> and any password.
+            Local preview demo: enter <strong>demo</strong> (or demo@demo.com) as the email with any password to open the offline dashboard.
           </p>
         )}
         <p className="mt-2 text-[11px] text-slate-400 text-center">Accounts created here also work from the landing page demo form.</p>

@@ -13,10 +13,18 @@ export const RequestDemoSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Demo credentials always open the local dashboard session, even when the
+  // deployed API is unreachable or unconfigured.
+  const isDemoAccount = ['demo', 'demo@demo.com'].includes(formData.email.trim().toLowerCase()) || formData.name.trim().toLowerCase() === 'demo';
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.email || !formData.name) return;
     setError('');
+    if (api.startLocalDemo(formData.email, formData.name)) {
+      sessionStorage.setItem('invoiceindex_demo_company', formData.company.trim() || 'Personal Workspace');
+      window.location.assign('/dashboard');
+      return;
+    }
     // Without a deployed API (local development), keep the pure lead-capture behavior.
     if (!api.isConfigured()) {
       setSubmitted(true);
@@ -105,7 +113,7 @@ export const RequestDemoSection: React.FC = () => {
                         <Mail className="w-4 h-4 text-slate-400" />
                       </div>
                       <input
-                        type="email"
+                        type="text"
                         required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -126,11 +134,11 @@ export const RequestDemoSection: React.FC = () => {
                       </div>
                       <input
                         type="password"
-                        required
-                        minLength={8}
+                        required={!isDemoAccount}
+                        minLength={isDemoAccount ? undefined : 8}
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                        placeholder="At least 8 characters"
+                        placeholder={isDemoAccount ? 'Any password works for the demo' : 'At least 8 characters'}
                         className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                       />
                     </div>

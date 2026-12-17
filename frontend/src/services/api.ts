@@ -101,9 +101,15 @@ export interface InvoiceListOptions {
 }
 export const api = {
   startLocalDemo: (email: string, fullName?: string) => {
-    if (email.trim().toLowerCase() === 'demo@demo.com') {
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedFullName = (fullName || '').trim().toLowerCase();
+    const isDemoAccount =
+      normalizedEmail === 'demo' ||
+      normalizedEmail === 'demo@demo.com' ||
+      normalizedFullName === 'demo';
+    if (isDemoAccount) {
       localStorage.setItem(TOKEN_KEY, LOCAL_DEMO_TOKEN);
-      sessionStorage.setItem('invoiceindex_demo_name', (fullName || 'Demo User').trim());
+      sessionStorage.setItem('invoiceindex_demo_name', normalizedFullName === 'demo' ? 'Demo User' : (fullName || 'Demo User').trim());
       sessionStorage.setItem('invoiceindex_demo_email', 'demo@demo.com');
       return true;
     }
