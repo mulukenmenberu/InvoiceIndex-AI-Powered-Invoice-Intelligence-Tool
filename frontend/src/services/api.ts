@@ -1,7 +1,27 @@
 import { config } from '../lib/config';
 
 const TOKEN_KEY = 'invoiceindex_access_token';
+const TOKEN_SET_AT_KEY = 'invoiceindex_token_set_at';
 const LOCAL_DEMO_TOKEN = 'local-demo-session';
+// Mirrors JWT_EXPIRATION_MINUTES (1440) on the backend.
+const SESSION_DURATION_MS = 24 * 60 * 60 * 1000;
+
+function persistSession(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(TOKEN_SET_AT_KEY, String(Date.now()));
+}
+
+export function hasValidSession(): boolean {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return false;
+  const setAt = Number(localStorage.getItem(TOKEN_SET_AT_KEY));
+  if (!Number.isFinite(setAt) || Date.now() - setAt >= SESSION_DURATION_MS) {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_SET_AT_KEY);
+    return false;
+  }
+  return true;
+}
 
 const isLocalDemoSession = () => localStorage.getItem(TOKEN_KEY) === LOCAL_DEMO_TOKEN;
 
@@ -108,7 +128,7 @@ export const api = {
       normalizedEmail === 'demo@demo.com' ||
       normalizedFullName === 'demo';
     if (isDemoAccount) {
-      localStorage.setItem(TOKEN_KEY, LOCAL_DEMO_TOKEN);
+      persistSession(LOCAL_DEMO_TOKEN);
       sessionStorage.setItem('invoiceindex_demo_name', normalizedFullName === 'demo' ? 'Demo User' : (fullName || 'Demo User').trim());
       sessionStorage.setItem('invoiceindex_demo_email', 'demo@demo.com');
       return true;
@@ -121,7 +141,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ full_name: fullName, email, password }),
     }).then((session) => {
-      localStorage.setItem(TOKEN_KEY, session.access_token);
+      persistSession(session.access_token);
       sessionStorage.setItem('invoiceindex_demo_email', session.email);
       return session;
     }),
@@ -131,12 +151,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }).then((session) => {
-      localStorage.setItem(TOKEN_KEY, session.access_token);
+      persistSession(session.access_token);
       sessionStorage.setItem('invoiceindex_demo_email', session.email);
       return session;
     }),
 
-  logout: () => localStorage.removeItem(TOKEN_KEY),
+  logout: () => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_SET_AT_KEY);
+  },
 
   listInvoices: (options: string | InvoiceListOptions = '') => {
     const normalizedQuery = typeof options === 'string'
