@@ -1,3 +1,4 @@
+
 import React from 'react';
 import {
   ArrowRight,
@@ -18,67 +19,141 @@ interface HeroSectionProps {
 
 const TRUST_AVATARS = ['MM', 'SL', 'JK', 'AR'];
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigateDashboard }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({
+  onOpenDemo,
+  onNavigateDashboard,
+}) => {
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden bg-[#eef0fb]">
 
-      {/* ── Background image ─────────────────────────────────────────── */}
+      {/* Background image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: "url('/hero-bg.png')" }}
         aria-hidden="true"
       />
-      {/* Soft overlay so text stays readable */}
-      <div className="absolute inset-0 bg-white/30" aria-hidden="true" />
 
-      {/* ── Main two-column layout ───────────────────────────────────── */}
+      {/* Soft overlay */}
+      <div
+        className="absolute inset-0 bg-white/30"
+        aria-hidden="true"
+      />
+
+      {/* Main two-column layout */}
       <div className="relative z-10 flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 pt-32 pb-16 flex flex-col lg:flex-row items-center gap-12 lg:gap-8">
 
-        {/* ── LEFT COLUMN ─────────────────────────────────────────────── */}
+        {/* LEFT COLUMN */}
         <div className="flex-1 max-w-xl">
 
           {/* Breadcrumb pill */}
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-indigo-200 text-xs font-semibold text-slate-700 shadow-sm mb-7">
             <Zap className="w-3.5 h-3.5 text-indigo-500" />
-            <span className="text-indigo-600">AI Invoice Intelligence</span>
+            <span className="text-indigo-600">
+              AI Invoice Intelligence
+            </span>
             <span className="text-slate-300">/</span>
-            <span className="text-slate-500 font-normal">Content-Based Search</span>
+            <span className="text-slate-500 font-normal">
+              Content-Based Search
+            </span>
           </div>
 
-          {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-[1.12] tracking-tight">
-            Take Full Control<br />
+          {/* Premium geometric headline */}
+          <h1
+            className="
+              text-4xl
+              sm:text-5xl
+              lg:text-[3.4rem]
+              font-extrabold
+              text-slate-950
+              leading-[1.08]
+              tracking-[-0.065em]
+            "
+            style={{
+              fontFamily: "'Sora', sans-serif",
+            }}
+          >
+            Take Full Control
+            <br />
             of Your{' '}
-            <span className="text-indigo-600">Invoices</span>
+
+            {/* Gradient highlighted word */}
+            <span className="relative inline-block whitespace-nowrap">
+
+              <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 bg-clip-text text-transparent">
+                Invoices
+              </span>
+
+              {/* Custom curved underline */}
+              <svg
+                className="absolute -bottom-2 left-0 w-full h-3 overflow-visible"
+                viewBox="0 0 300 12"
+                fill="none"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 9 C85 2, 205 1, 297 7"
+                  stroke="url(#invoiceUnderline)"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+
+                <defs>
+                  <linearGradient
+                    id="invoiceUnderline"
+                    x1="0"
+                    y1="0"
+                    x2="300"
+                    y2="0"
+                    gradientUnits="userSpaceOnUse"
+                  >
+                    <stop stopColor="#818CF8" />
+                    <stop offset="0.5" stopColor="#6366F1" />
+                    <stop offset="1" stopColor="#3B82F6" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </span>
           </h1>
 
           {/* Sub-headline */}
-          <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-md">
+          <p className="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-md">
             Extract, search, and analyze your financial documents
             with the power of AI — instantly and accurately.
           </p>
 
           {/* Feature pills */}
           <div className="mt-7 flex flex-wrap gap-5">
+
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Zap className="w-4 h-4 text-indigo-500" />
               Extract<br />
-              <span className="font-normal text-slate-500">Line Items</span>
+              <span className="font-normal text-slate-500">
+                Line Items
+              </span>
             </span>
+
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Search className="w-4 h-4 text-indigo-500" />
               Search<br />
-              <span className="font-normal text-slate-500">Every Word</span>
+              <span className="font-normal text-slate-500">
+                Every Word
+              </span>
             </span>
+
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <BarChart3 className="w-4 h-4 text-indigo-500" />
               Get Insights<br />
-              <span className="font-normal text-slate-500">with Ease</span>
+              <span className="font-normal text-slate-500">
+                with Ease
+              </span>
             </span>
+
           </div>
 
           {/* CTA buttons */}
           <div className="mt-9 flex items-center gap-4 flex-wrap">
+
             <button
               onClick={onNavigateDashboard}
               className="flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 text-white text-sm font-bold shadow-md hover:bg-slate-800 active:scale-95 transition-all"
@@ -86,6 +161,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
               Start for Free
               <ArrowRight className="w-4 h-4" />
             </button>
+
             <button
               onClick={onOpenDemo}
               className="flex items-center gap-2 px-5 py-3 rounded-full text-slate-700 text-sm font-semibold hover:text-slate-900 transition-colors"
@@ -95,10 +171,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
               </span>
               Watch Demo
             </button>
+
           </div>
 
           {/* Social proof */}
           <div className="mt-8 flex items-center gap-3">
+
             <div className="flex -space-x-2">
               {TRUST_AVATARS.map((initials) => (
                 <div
@@ -109,100 +187,165 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
                 </div>
               ))}
             </div>
-            <span className="text-xs text-slate-500 font-medium">Trusted by finance teams worldwide</span>
+
+            <span className="text-xs text-slate-500 font-medium">
+              Trusted by finance teams worldwide
+            </span>
+
           </div>
         </div>
 
-        {/* ── RIGHT COLUMN – MacBook frame with dashboard preview ──────── */}
+        {/* RIGHT COLUMN – Dashboard preview */}
         <div className="flex-1 w-full max-w-xl lg:max-w-2xl">
-          {/* MacBook outer shell */}
+
           <div className="relative">
+
             {/* Screen bezel */}
             <div className="bg-[#1e1e1e] rounded-t-2xl pt-3 pb-0 px-3 shadow-2xl">
-              {/* Traffic-light controls + URL bar */}
+
+              {/* Browser controls + URL */}
               <div className="flex items-center gap-2 mb-2 px-1">
+
                 <span className="w-3 h-3 rounded-full bg-[#ff5f57] border border-[#e0443e] shadow-sm" />
                 <span className="w-3 h-3 rounded-full bg-[#febc2e] border border-[#d89e24] shadow-sm" />
                 <span className="w-3 h-3 rounded-full bg-[#28c840] border border-[#1aab29] shadow-sm" />
+
                 <div className="flex-1 ml-3 bg-[#2c2c2c] rounded-md px-3 py-1 flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span className="text-[10px] text-slate-400 font-mono truncate">app.invoiceindex.ai/dashboard</span>
+                  <span className="text-[10px] text-slate-400 font-mono truncate">
+                    app.invoiceindex.ai/dashboard
+                  </span>
                 </div>
+
               </div>
 
-              {/* Dashboard card inside the screen */}
+              {/* Dashboard */}
               <div className="bg-white rounded-t-lg overflow-hidden">
 
                 {/* App top bar */}
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50">
+
                   <div className="flex items-center gap-2">
                     <div className="w-5 h-5 rounded-md bg-indigo-600 flex items-center justify-center">
                       <BarChart3 className="w-3 h-3 text-white" />
                     </div>
-                    <span className="text-xs font-bold text-slate-900">InvoiceIndex</span>
+                    <span className="text-xs font-bold text-slate-900">
+                      InvoiceIndex
+                    </span>
                   </div>
-                  <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center">MM</div>
+
+                  <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center">
+                    MM
+                  </div>
+
                 </div>
 
                 {/* Sidebar + content */}
                 <div className="flex">
-                  {/* Mini sidebar — driven by the same NAV_ITEMS as the real dashboard */}
+
+                  {/* Mini sidebar */}
                   <div className="hidden sm:flex flex-col gap-0.5 px-2 py-3 bg-white border-r border-slate-100 w-32 shrink-0">
+
                     {NAV_ITEMS.map(({ tab, label, icon: Icon }) => (
                       <div
                         key={tab}
                         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] font-semibold cursor-default
-                          ${tab === 'overview' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-500'}`}
+                          ${
+                            tab === 'overview'
+                              ? 'bg-indigo-50 text-indigo-700'
+                              : 'text-slate-500'
+                          }`}
                       >
                         <Icon className="w-3 h-3 shrink-0" />
                         <span className="truncate">{label}</span>
                       </div>
                     ))}
+
                   </div>
 
                   {/* Main panel */}
                   <div className="flex-1 p-4 min-w-0">
+
                     <div className="flex items-start justify-between mb-3">
+
                       <div>
-                        <h3 className="text-xs font-extrabold text-slate-900">Invoice Intelligence Dashboard</h3>
-                        <p className="text-[10px] text-slate-500 mt-0.5">Find, analyze and understand your invoices at a glance.</p>
+                        <h3 className="text-xs font-extrabold text-slate-900">
+                          Invoice Intelligence Dashboard
+                        </h3>
+                        <p className="text-[10px] text-slate-500 mt-0.5">
+                          Find, analyze and understand your invoices at a glance.
+                        </p>
                       </div>
+
                       <div className="flex items-center gap-1 text-[9px] text-slate-500 border border-slate-200 rounded-lg px-2 py-1 shrink-0">
                         Last 30 days ▾
                       </div>
+
                     </div>
 
                     {/* Stat cards */}
                     <div className="grid grid-cols-3 gap-2 mb-3">
+
                       <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
-                        <div className="text-[9px] font-semibold text-slate-400 mb-0.5">Invoices Processed</div>
-                        <div className="text-base font-extrabold text-slate-900">1,248</div>
+                        <div className="text-[9px] font-semibold text-slate-400 mb-0.5">
+                          Invoices Processed
+                        </div>
+                        <div className="text-base font-extrabold text-slate-900">
+                          1,248
+                        </div>
                       </div>
+
                       <div className="bg-emerald-50 rounded-lg p-2.5 border border-emerald-100">
-                        <div className="text-[9px] font-semibold text-emerald-600 mb-0.5">Total Amount</div>
-                        <div className="text-base font-extrabold text-slate-900">$482,750</div>
+                        <div className="text-[9px] font-semibold text-emerald-600 mb-0.5">
+                          Total Amount
+                        </div>
+                        <div className="text-base font-extrabold text-slate-900">
+                          $482,750
+                        </div>
                       </div>
+
                       <div className="bg-indigo-50 rounded-lg p-2.5 border border-indigo-100">
-                        <div className="text-[9px] font-semibold text-indigo-600 mb-0.5">Accuracy</div>
-                        <div className="text-base font-extrabold text-slate-900">98.7%</div>
+                        <div className="text-[9px] font-semibold text-indigo-600 mb-0.5">
+                          Accuracy
+                        </div>
+                        <div className="text-base font-extrabold text-slate-900">
+                          98.7%
+                        </div>
                       </div>
+
                     </div>
 
                     {/* Search bar */}
                     <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 mb-3">
+
                       <Search className="w-3 h-3 text-slate-400 shrink-0" />
-                      <span className="text-[10px] text-slate-400 flex-1 truncate">Search across all invoices… (e.g. "AWS subscription" or "tax amount")</span>
-                      <span className="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-bold shrink-0">Search</span>
+
+                      <span className="text-[10px] text-slate-400 flex-1 truncate">
+                        Search across all invoices… (e.g. "AWS subscription" or "tax amount")
+                      </span>
+
+                      <span className="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-bold shrink-0">
+                        Search
+                      </span>
+
                     </div>
 
                     {/* Recent invoices */}
                     <div>
+
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-bold text-slate-900">Recent Invoices</span>
-                        <span className="text-[9px] text-indigo-600 font-semibold cursor-default">View all →</span>
+                        <span className="text-[10px] font-bold text-slate-900">
+                          Recent Invoices
+                        </span>
+                        <span className="text-[9px] text-indigo-600 font-semibold cursor-default">
+                          View all →
+                        </span>
                       </div>
+
                       <div className="rounded-lg border border-slate-100 overflow-hidden">
+
                         <table className="w-full text-[9px]">
+
                           <thead>
                             <tr className="bg-slate-50 text-slate-400 font-semibold">
                               <th className="text-left px-2.5 py-1.5">Invoice #</th>
@@ -212,63 +355,129 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDemo, onNavigate
                               <th className="text-right px-2.5 py-1.5">Status</th>
                             </tr>
                           </thead>
+
                           <tbody>
                             {[
-                              { id: 'INV-2026-1048', vendor: 'Amazon Web Services',  amount: '$12,500.00', date: 'Dec 14, 2026' },
-                              { id: 'INV-2026-1047', vendor: 'Microsoft Corporation', amount: '$8,750.00',  date: 'Dec 13, 2026' },
-                              { id: 'INV-2026-1046', vendor: 'Google Cloud',          amount: '$7,200.00',  date: 'Dec 12, 2026' },
+                              {
+                                id: 'INV-2026-1048',
+                                vendor: 'Amazon Web Services',
+                                amount: '$12,500.00',
+                                date: 'Dec 14, 2026',
+                              },
+                              {
+                                id: 'INV-2026-1047',
+                                vendor: 'Microsoft Corporation',
+                                amount: '$8,750.00',
+                                date: 'Dec 13, 2026',
+                              },
+                              {
+                                id: 'INV-2026-1046',
+                                vendor: 'Google Cloud',
+                                amount: '$7,200.00',
+                                date: 'Dec 12, 2026',
+                              },
                             ].map((row) => (
-                              <tr key={row.id} className="border-t border-slate-50 hover:bg-slate-50/60">
-                                <td className="px-2.5 py-1.5 font-mono font-semibold text-slate-700">{row.id}</td>
-                                <td className="px-2.5 py-1.5 text-slate-600 truncate max-w-[80px]">{row.vendor}</td>
-                                <td className="px-2.5 py-1.5 text-right font-bold text-slate-900">{row.amount}</td>
-                                <td className="px-2.5 py-1.5 text-right text-slate-500 hidden sm:table-cell">{row.date}</td>
+                              <tr
+                                key={row.id}
+                                className="border-t border-slate-50 hover:bg-slate-50/60"
+                              >
+                                <td className="px-2.5 py-1.5 font-mono font-semibold text-slate-700">
+                                  {row.id}
+                                </td>
+
+                                <td className="px-2.5 py-1.5 text-slate-600 truncate max-w-[80px]">
+                                  {row.vendor}
+                                </td>
+
+                                <td className="px-2.5 py-1.5 text-right font-bold text-slate-900">
+                                  {row.amount}
+                                </td>
+
+                                <td className="px-2.5 py-1.5 text-right text-slate-500 hidden sm:table-cell">
+                                  {row.date}
+                                </td>
+
                                 <td className="px-2.5 py-1.5 text-right">
                                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-100">
                                     <span className="w-1 h-1 rounded-full bg-emerald-500" />
                                     Processed
                                   </span>
                                 </td>
+
                               </tr>
                             ))}
                           </tbody>
+
                         </table>
+
                       </div>
                     </div>
+
                   </div>
                 </div>
+
               </div>
             </div>
 
             {/* MacBook hinge / chin */}
             <div className="bg-[#2a2a2a] h-3 rounded-b-sm shadow-lg" />
+
             {/* MacBook base notch */}
             <div className="mx-auto w-24 h-2 bg-[#1a1a1a] rounded-b-xl shadow-md" />
+
           </div>
         </div>
+
       </div>
 
-      {/* ── Bottom trust bar ─────────────────────────────────────────── */}
+      {/* Bottom trust bar */}
       <div className="relative z-10 border-t border-slate-200/60 bg-white/60 backdrop-blur-sm">
+
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-5 grid grid-cols-2 sm:grid-cols-4 gap-4">
+
           {[
-            { icon: ShieldCheck, title: 'Secure & Reliable',       sub: 'Your data stays yours' },
-            { icon: Cloud,       title: 'Serverless Architecture', sub: 'Built on AWS' },
-            { icon: Zap,         title: 'Real-Time Insights',      sub: 'Make faster decisions' },
-            { icon: Scale,       title: 'Built for Scale',         sub: 'From small teams to enterprises' },
+            {
+              icon: ShieldCheck,
+              title: 'Secure & Reliable',
+              sub: 'Your data stays yours',
+            },
+            {
+              icon: Cloud,
+              title: 'Serverless Architecture',
+              sub: 'Built on AWS',
+            },
+            {
+              icon: Zap,
+              title: 'Real-Time Insights',
+              sub: 'Make faster decisions',
+            },
+            {
+              icon: Scale,
+              title: 'Built for Scale',
+              sub: 'From small teams to enterprises',
+            },
           ].map(({ icon: Icon, title, sub }) => (
             <div key={title} className="flex items-center gap-3">
+
               <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0">
                 <Icon className="w-4 h-4 text-indigo-600" />
               </div>
+
               <div>
-                <div className="text-xs font-bold text-slate-900">{title}</div>
-                <div className="text-[10px] text-slate-500">{sub}</div>
+                <div className="text-xs font-bold text-slate-900">
+                  {title}
+                </div>
+                <div className="text-[10px] text-slate-500">
+                  {sub}
+                </div>
               </div>
+
             </div>
           ))}
+
         </div>
       </div>
+
     </section>
   );
 };
