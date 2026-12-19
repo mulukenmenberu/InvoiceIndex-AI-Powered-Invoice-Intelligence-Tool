@@ -47,7 +47,7 @@ const invoicesBucket = new s3.Bucket(stack, 'InvoiceIndexInvoicesBucket', {
   removalPolicy: cdk.RemovalPolicy.RETAIN,
 });
 
-const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTable', {
+const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTableV2', {
   partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
   sortKey:      { name: 'sk', type: dynamodb.AttributeType.STRING },
   encryption: dynamodb.TableEncryption.CUSTOMER_MANAGED,
@@ -56,17 +56,12 @@ const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTable', {
   pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
   removalPolicy: cdk.RemovalPolicy.RETAIN,
 });
-// GSI for email-based lookups — matches user_repo.py get_by_email query
-// which uses gsi1pk = EMAIL#{email} (hash) and gsi1sk = PROFILE (range).
-// NOTE: If this GSI already exists on the live table with a different key schema,
-// delete it manually via CLI before deploying, as CloudFormation cannot update
-// a GSI key schema in-place. See notes/aws.md troubleshooting section.
-usersTable.addGlobalSecondaryIndex({
-  indexName: 'GSI1',
-  partitionKey: { name: 'gsi1pk', type: dynamodb.AttributeType.STRING },
-  sortKey:      { name: 'gsi1sk', type: dynamodb.AttributeType.STRING },
-  projectionType: dynamodb.ProjectionType.ALL,
-});
+// GSI1 (gsi1pk/gsi1sk) is managed out-of-band via CLI — not declared here
+// because CloudFormation cannot update a GSI key schema once created.
+// The index was created manually:
+//   aws dynamodb update-table --table-name <name> \
+//     --attribute-definitions AttributeName=gsi1pk,AttributeType=S AttributeName=gsi1sk,AttributeType=S \
+//     --global-secondary-index-updates '[{"Create":{"IndexName":"GSI1",...}}]'
 
 const invoicesTable = new dynamodb.Table(stack, 'InvoiceIndexInvoicesTable', {
   partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
