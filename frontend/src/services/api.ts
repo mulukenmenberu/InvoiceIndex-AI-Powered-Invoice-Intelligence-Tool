@@ -121,6 +121,12 @@ export interface InvoiceListOptions {
 }
 export const api = {
   startLocalDemo: (email: string, fullName?: string) => {
+    // Only activate the local mock session on localhost/127.0.0.1.
+    // On the deployed app demo/demo goes through the real API like any other user.
+    const isLocal = typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (!isLocal) return false;
+
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedFullName = (fullName || '').trim().toLowerCase();
     const isDemoAccount =
