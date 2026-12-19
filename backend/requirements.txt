@@ -1,14 +1,9 @@
-# Core Runtime Dependencies
+# Lambda runtime dependencies — these get bundled into backend/dist/
 aws-lambda-powertools>=2.40.0
+aws-xray-sdk>=2.12.0
 boto3>=1.34.0
 pydantic>=2.7.0
 pydantic-settings>=2.2.0
 pyjwt>=2.8.0
 cryptography>=42.0.0
 email-validator>=2.0.0
-
-# Development & Testing Dependencies
-pytest>=8.0.0
-pytest-mock>=3.12.0
-moto[s3,dynamodb]>=5.0.0
-ruff>=0.4.0
