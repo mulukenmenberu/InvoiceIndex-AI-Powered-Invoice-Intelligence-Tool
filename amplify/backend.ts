@@ -55,6 +55,12 @@ const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTable', {
   pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
   removalPolicy: cdk.RemovalPolicy.RETAIN,
 });
+// GSI for email-based lookups (used by auth Lambda to check existing users)
+usersTable.addGlobalSecondaryIndex({
+  indexName: 'GSI1',
+  partitionKey: { name: 'email', type: dynamodb.AttributeType.STRING },
+  projectionType: dynamodb.ProjectionType.ALL,
+});
 
 const invoicesTable = new dynamodb.Table(stack, 'InvoiceIndexInvoicesTable', {
   partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
