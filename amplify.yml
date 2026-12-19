@@ -25,8 +25,11 @@ backend:
         - npm install
         - npm install @parcel/watcher-linux-x64-glibc --no-save
         # Pre-build Lambda asset — target linux x86_64 wheels so pydantic-core
-        # and other compiled packages work on Lambda (not macOS arm64 binaries)
-        - "python3 -m pip install -r backend/requirements.txt -t backend/dist/ --quiet --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.11"
+        # and other compiled packages work on Lambda (not macOS arm64 binaries).
+        # Two-pass install: binary-only for compiled packages, then allow-source
+        # for pure-python packages that have no binary wheel (e.g. aws_xray_sdk).
+        - "python3 -m pip install -r backend/requirements.txt -t backend/dist/ --quiet --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.11 || true"
+        - "python3 -m pip install -r backend/requirements.txt -t backend/dist/ --quiet"
         - cp -r backend/src backend/dist/src
         - find backend/dist/src -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
         - find backend/dist -name "*.pyc" -delete 2>/dev/null || true
