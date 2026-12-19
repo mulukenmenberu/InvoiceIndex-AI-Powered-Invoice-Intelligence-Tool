@@ -21,10 +21,9 @@ import { defineBackend } from '@aws-amplify/backend';
 const backend = defineBackend({});
 const stack = backend.createStack('InvoiceIndexResources');
 
-const bedrockModelId = process.env.BEDROCK_MODEL_ID;
-const bedrockRegion  = process.env.BEDROCK_REGION;
+const bedrockModelId = process.env.BEDROCK_MODEL_ID ?? 'us.amazon.nova-lite-v1:0';
+const bedrockRegion  = process.env.BEDROCK_REGION  ?? 'us-east-1';
 
-if (!bedrockModelId) throw new Error('BEDROCK_MODEL_ID must be set in the Amplify environment variables');
 if (!bedrockRegion)  throw new Error('BEDROCK_REGION must be set in the Amplify environment variables');
 
 // ── Infrastructure ────────────────────────────────────────────────────────────

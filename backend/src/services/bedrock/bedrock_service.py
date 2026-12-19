@@ -1,4 +1,8 @@
-"""Amazon Bedrock multi-modal vision service for automated invoice extraction."""
+"""Amazon Bedrock multi-modal vision service for automated invoice extraction.
+
+Uses the Converse API so the same code works with any supported model family
+(Amazon Nova, Anthropic Claude, etc.) without model-specific request formats.
+"""
 
 import base64
 import json
@@ -80,20 +84,10 @@ class BedrockExtractionService:
         self.client = bedrock_client or get_bedrock_runtime_client()
         self.model_id = model_id or self.settings.bedrock_model_id
 
-        # Verify model support
-        if not self.is_model_supported(self.model_id):
-            logger.warning(
-                f"Configured model '{self.model_id}' may not support "
-                "the Anthropic Claude multimodal document/image vision format."
-            )
-
     @staticmethod
     def is_model_supported(model_id: str) -> bool:
-        """Verify that configured Bedrock model ID supports Anthropic Claude vision and document input."""
-        lower = model_id.lower()
-        return ("claude-3" in lower or "claude-v3" in lower) and (
-            "anthropic" in lower or lower.startswith(("us.", "eu.", "apac."))
-        )
+        """All models accessible via the Converse API are supported."""
+        return bool(model_id)
 
     def extract_invoice_data(
         self,
@@ -131,79 +125,59 @@ class BedrockExtractionService:
 
         base64_data = base64.b64encode(document_bytes).decode("utf-8")
 
-        # Prepare multimodal content block based on document format
-        content_blocks: list[dict[str, Any]] = []
+        # Build Converse API content blocks — model-agnostic format.
+        # PDF uses a document block; images use an image block.
+        # The Converse API normalises these across Claude, Nova, and other models.
+        converse_content: list[dict[str, Any]] = []
 
         if normalized_content_type == "application/pdf":
-            content_blocks.append(
-                {
-                    "type": "document",
+            converse_content.append({
+                "document": {
+                    "format": "pdf",
+                    "name": "invoice",
                     "source": {
-                        "type": "base64",
-                        "media_type": "application/pdf",
-                        "data": base64_data,
+                        "bytes": base64.b64decode(base64_data),
                     },
                 }
-            )
+            })
         else:
-            # Image format (image/png or image/jpeg)
-            media_type = "image/png" if "png" in normalized_content_type else "image/jpeg"
-            content_blocks.append(
-                {
-                    "type": "image",
+            img_format = "png" if "png" in normalized_content_type else "jpeg"
+            converse_content.append({
+                "image": {
+                    "format": img_format,
                     "source": {
-                        "type": "base64",
-                        "media_type": media_type,
-                        "data": base64_data,
+                        "bytes": base64.b64decode(base64_data),
                     },
                 }
-            )
+            })
 
-        content_blocks.append(
-            {
-                "type": "text",
-                "text": "Extract all invoice data, line items, taxes, and vendor details into the requested JSON schema.",
-            }
-        )
-
-        request_body = {
-            "anthropic_version": "bedrock-2023-05-31",
-            "max_tokens": 4096,
-            "temperature": 0.0,
-            "system": EXTRACTION_SYSTEM_PROMPT,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": content_blocks,
-                }
-            ],
-        }
+        converse_content.append({
+            "text": "Extract all invoice data, line items, taxes, and vendor details into the requested JSON schema.",
+        })
 
         try:
             logger.info(
-                f"Invoking Bedrock model {self.model_id} for content type {normalized_content_type} "
-                f"(size: {doc_size} bytes)"
+                f"Invoking Bedrock model {self.model_id} via Converse API "
+                f"for content type {normalized_content_type} (size: {doc_size} bytes)"
             )
-            response = self.client.invoke_model(
+            response = self.client.converse(
                 modelId=self.model_id,
-                contentType="application/json",
-                accept="application/json",
-                body=json.dumps(request_body),
+                system=[{"text": EXTRACTION_SYSTEM_PROMPT}],
+                messages=[{"role": "user", "content": converse_content}],
+                inferenceConfig={"maxTokens": 4096, "temperature": 0.0},
             )
 
-            response_body = json.loads(response["body"].read().decode("utf-8"))
-
-            stop_reason = response_body.get("stop_reason")
+            stop_reason = response.get("stopReason", "")
             if stop_reason == "max_tokens":
                 logger.warning(
-                    f"Bedrock generation reached max_tokens limit for model {self.model_id}; "
+                    f"Bedrock Converse reached max_tokens for model {self.model_id}; "
                     "output may be truncated."
                 )
 
             raw_text = ""
-            for item in response_body.get("content", []):
-                if item.get("type") == "text":
-                    raw_text += item.get("text", "")
+            for block in response.get("output", {}).get("message", {}).get("content", []):
+                if "text" in block:
+                    raw_text += block["text"]
 
             if not raw_text.strip():
                 raise ValueError("Bedrock model returned an empty text response.")
@@ -214,7 +188,7 @@ class BedrockExtractionService:
             error_code = e.response.get("Error", {}).get("Code", "ClientError")
             error_msg = e.response.get("Error", {}).get("Message", str(e))
             if error_code in ("ThrottlingException", "RequestLimitExceeded", "TooManyRequestsException"):
-                logger.warning(f"Bedrock service rate limit exceeded ({error_code}): {error_msg}")
+                logger.warning(f"Bedrock Converse rate limit exceeded ({error_code}): {error_msg}")
                 raise ValueError(f"Bedrock service throttling: {error_msg}") from e
             elif error_code == "AccessDeniedException":
                 logger.error(f"Bedrock access denied for model {self.model_id}: {error_msg}")
