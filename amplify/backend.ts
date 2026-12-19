@@ -138,7 +138,13 @@ for (const fn of allFunctions) {
   usersTable.grantReadWriteData(fn);
   invoicesTable.grantReadWriteData(fn);
   jwtSecret.grantRead(fn);
-  encryptionKey.grantDecrypt(fn);   // needed to read KMS-encrypted secret at cold start
+  encryptionKey.grantDecrypt(fn);
+  // Grant access to the out-of-band GSI1 on the users table
+  // (grantReadWriteData only covers the base table ARN, not indexes)
+  fn.addToRolePolicy(new iam.PolicyStatement({
+    actions: ['dynamodb:Query', 'dynamodb:GetItem', 'dynamodb:Scan', 'dynamodb:BatchGetItem'],
+    resources: [`${usersTable.tableArn}/index/GSI1`],
+  }));
   fn.addToRolePolicy(new iam.PolicyStatement({
     actions:   ['bedrock:InvokeModel', 'bedrock:InvokeModelWithResponseStream'],
     resources: ['*'],
