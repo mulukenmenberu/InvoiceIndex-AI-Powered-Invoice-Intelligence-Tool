@@ -48,7 +48,8 @@ const invoicesBucket = new s3.Bucket(stack, 'InvoiceIndexInvoicesBucket', {
 });
 
 const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTable', {
-  partitionKey: { name: 'userId', type: dynamodb.AttributeType.STRING },
+  partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
+  sortKey:      { name: 'sk', type: dynamodb.AttributeType.STRING },
   encryption: dynamodb.TableEncryption.CUSTOMER_MANAGED,
   encryptionKey,
   billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
@@ -56,7 +57,10 @@ const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTable', {
   removalPolicy: cdk.RemovalPolicy.RETAIN,
 });
 // GSI for email-based lookups — matches user_repo.py get_by_email query
-// which uses gsi1pk = EMAIL#{email} and gsi1sk = PROFILE
+// which uses gsi1pk = EMAIL#{email} (hash) and gsi1sk = PROFILE (range).
+// NOTE: If this GSI already exists on the live table with a different key schema,
+// delete it manually via CLI before deploying, as CloudFormation cannot update
+// a GSI key schema in-place. See notes/aws.md troubleshooting section.
 usersTable.addGlobalSecondaryIndex({
   indexName: 'GSI1',
   partitionKey: { name: 'gsi1pk', type: dynamodb.AttributeType.STRING },
