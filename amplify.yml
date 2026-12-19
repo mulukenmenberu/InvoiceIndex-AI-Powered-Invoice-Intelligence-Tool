@@ -24,10 +24,9 @@ backend:
         - test -n "$BEDROCK_REGION"
         - npm install
         - npm install @parcel/watcher-linux-x64-glibc --no-save
-        # Pre-build Lambda asset into backend/dist so CDK needs no Docker.
-        # --platform and --python-version ensure Linux x86_64 compatible wheels
-        # are downloaded even when the build runs on an arm64 machine.
-        - python3 -m pip install -r backend/requirements.txt -t backend/dist/ --quiet --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.11
+        # Pre-build Lambda asset — target linux x86_64 wheels so pydantic-core
+        # and other compiled packages work on Lambda (not macOS arm64 binaries)
+        - "python3 -m pip install -r backend/requirements.txt -t backend/dist/ --quiet --platform manylinux2014_x86_64 --only-binary=:all: --python-version 3.11"
         - cp -r backend/src backend/dist/src
         - find backend/dist/src -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
         - find backend/dist -name "*.pyc" -delete 2>/dev/null || true
