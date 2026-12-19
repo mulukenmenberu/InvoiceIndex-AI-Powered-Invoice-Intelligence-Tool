@@ -20,7 +20,7 @@ Serverless AI invoice processing on AWS: upload invoices, extract structured lin
 InvoiceIndex connects a modern React web frontend to an event-driven AWS serverless backend. Uploaded invoices are processed through multi-modal AI models on Amazon Bedrock without complex queuing overhead or third-party auth lock-in.
 
 <div align="center">
-  <img src="frontend/public/invoiceindex-architecture.gif" alt="InvoiceIndex Cloud Architecture Diagram" width="100%" />
+  <img src="frontend/public/invoiceindex-architecture-v2.gif" alt="InvoiceIndex Cloud Architecture Diagram" width="100%" />
 </div>
 
 ### End-to-End Execution Flow
