@@ -33,6 +33,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         aria-hidden="true"
       />
 
+      {/* <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/bg.svg')" }}
+        aria-hidden="true"
+      /> */}
+
       {/* Soft overlay */}
       <div
         className="absolute inset-0 bg-white/30"
@@ -250,10 +256,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <div
                         key={tab}
                         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] font-semibold cursor-default
-                          ${
-                            tab === 'overview'
-                              ? 'bg-indigo-50 text-indigo-700'
-                              : 'text-slate-500'
+                          ${tab === 'overview'
+                            ? 'bg-indigo-50 text-indigo-700'
+                            : 'text-slate-500'
                           }`}
                       >
                         <Icon className="w-3 h-3 shrink-0" />

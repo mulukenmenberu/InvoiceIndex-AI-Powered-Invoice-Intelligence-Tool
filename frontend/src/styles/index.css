@@ -42,6 +42,10 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
   
+  .font-brand {
+    font-family: 'Sora', 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
   .font-receipt {
     font-family: 'Space Mono', 'IBM Plex Mono', 'Courier New', monospace;
   }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, Menu, X } from 'lucide-react';
+import { Sparkles, ArrowRight, Menu, X, LayoutDashboard } from 'lucide-react';
 import { InvoiceIndexLogo } from '../common/InvoiceIndexLogo';
+import { hasValidSession } from '../../services/api';
 
 interface NavbarProps {
   onOpenDemo?: () => void;
@@ -9,6 +10,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const sessionActive = hasValidSession();
 
   const navLinks = [
     { label: 'Features', href: '#features' },
@@ -24,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
         {/* Brand Logo */}
         <a href="#" className="flex items-center gap-2.5 group">
           <InvoiceIndexLogo className="w-8 h-8" />
-          <span className="font-extrabold text-base tracking-tight text-slate-900 group-hover:text-indigo-950 transition-colors">
+          <span className="font-extrabold font-brand text-base tracking-tight text-slate-900 group-hover:text-indigo-950 transition-colors">
             InvoiceIndex
           </span>
         </a>
@@ -44,18 +46,29 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
 
         {/* Action Buttons */}
         <div className="hidden md:flex items-center gap-2">
+          {!sessionActive && (
+            <button
+              onClick={onOpenDemo}
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 px-3.5 py-1.5 rounded-full transition-colors"
+            >
+              Request Demo
+            </button>
+          )}
           <button
-            onClick={onOpenDemo}
-            className="text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 px-3.5 py-1.5 rounded-full transition-colors"
-          >
-            Request Demo
-          </button>
-          <button
-            onClick={onNavigateDashboard}
+            onClick={sessionActive ? () => window.location.assign('/dashboard') : onNavigateDashboard}
             className="group relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm hover:bg-slate-800 hover:shadow transition-all duration-150 active:scale-95"
           >
-            <span>Get Started</span>
-            <ArrowRight className="w-3 h-3 text-slate-300 group-hover:translate-x-0.5 group-hover:text-white transition-all" />
+            {sessionActive ? (
+              <>
+                <LayoutDashboard className="w-3 h-3 text-slate-300" />
+                <span>Dashboard</span>
+              </>
+            ) : (
+              <>
+                <span>Login</span>
+                <ArrowRight className="w-3 h-3 text-slate-300 group-hover:translate-x-0.5 group-hover:text-white transition-all" />
+              </>
+            )}
           </button>
         </div>
 
@@ -92,24 +105,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
               </a>
             ))}
             <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+              {!sessionActive && (
+                <button
+                  onClick={() => { setMobileMenuOpen(false); onOpenDemo?.(); }}
+                  className="w-full py-2 text-sm font-medium text-slate-700 rounded-xl hover:bg-slate-100 transition-colors"
+                >
+                  Request Demo
+                </button>
+              )}
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenDemo?.();
-                }}
-                className="w-full py-2 text-sm font-medium text-slate-700 rounded-xl hover:bg-slate-100 transition-colors"
-              >
-                Request Demo
-              </button>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNavigateDashboard?.();
+                  if (sessionActive) window.location.assign('/dashboard');
+                  else onNavigateDashboard?.();
                 }}
                 className="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-sm hover:bg-slate-800 flex items-center justify-center gap-1.5 transition-colors"
               >
-                <span>Get Started Free</span>
-                <Sparkles className="w-4 h-4 text-indigo-300" />
+                {sessionActive ? (
+                  <><LayoutDashboard className="w-4 h-4" /><span>Dashboard</span></>
+                ) : (
+                  <><span>Login</span><Sparkles className="w-4 h-4 text-indigo-300" /></>
+                )}
               </button>
             </div>
           </div>

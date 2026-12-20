@@ -41,6 +41,13 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
     setSelectedFile(file);
     setError('');
 
+    const MAX_BYTES = 1 * 1024 * 1024; // 1 MB
+    if (file.size > MAX_BYTES) {
+      setStatus('error');
+      setError(`File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed size is 1 MB.`);
+      return;
+    }
+
     if (!api.isConfigured()) {
       setStatus('error');
       setError('The API endpoint is not configured. Deploy the Amplify backend or set VITE_API_BASE_URL, then redeploy.');
@@ -88,7 +95,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
           Upload Invoice Document
         </h3>
         <p className="text-xs text-slate-500 mb-6">
-          Supported formats: PDF, PNG, JPG (up to 25MB). Encrypted directly to AWS S3.
+          Supported formats: PDF, PNG, JPG — max 1 MB. Encrypted directly to AWS S3.
         </p>
 
         {status === 'idle' && (

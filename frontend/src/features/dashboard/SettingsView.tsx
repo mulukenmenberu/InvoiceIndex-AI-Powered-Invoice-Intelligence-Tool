@@ -36,20 +36,26 @@ export const SettingsView: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label className="block text-slate-500 font-semibold mb-1">Bedrock Foundation Model</label>
-            <input 
-              type="text" 
-              readOnly 
-              value="anthropic.claude-3-5-sonnet-20241022-v2:0" 
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-700"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                readOnly
+                value="us.amazon.nova-lite-v1:0"
+                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-700 cursor-not-allowed"
+              />
+              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] font-bold text-amber-600 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                read-only
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-1">You don't have permission to change the model at this time.</p>
           </div>
           <div>
             <label className="block text-slate-500 font-semibold mb-1">AWS Region Target</label>
-            <input 
-              type="text" 
-              readOnly 
-              value="us-east-1" 
-              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-700"
+            <input
+              type="text"
+              readOnly
+              value="us-east-1"
+              className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-700 cursor-not-allowed"
             />
           </div>
         </div>
