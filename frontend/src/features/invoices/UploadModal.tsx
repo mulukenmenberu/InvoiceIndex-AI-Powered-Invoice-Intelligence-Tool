@@ -106,11 +106,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
               dragActive 
-                ? 'border-brand-500 bg-brand-50/60' 
-                : 'border-slate-200 hover:border-brand-300 hover:bg-slate-50/50'
+                ? 'border-[#2563EB] bg-[#EFF6FF]' 
+                : 'border-slate-200 hover:border-[#D6E4FF] hover:bg-[#EFF6FF]/50'
             }`}
           >
-            <div className="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#155EEF] flex items-center justify-center mx-auto mb-3">
               <UploadCloud className="w-7 h-7" />
             </div>
 
@@ -119,7 +119,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
             </p>
             <p className="text-xs text-slate-400 mt-1">or browse files from your computer</p>
 
-            <label className="mt-4 inline-block px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold cursor-pointer hover:bg-brand-700 transition-colors shadow-sm">
+            <label className="mt-4 inline-block px-4 py-2 rounded-xl bg-[#155EEF] text-white text-xs font-semibold cursor-pointer hover:bg-[#2563EB] transition-colors shadow-sm">
               Browse Document
               <input
                 type="file"
@@ -133,7 +133,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
 
         {(status === 'uploading' || status === 'processing') && (
           <div className="py-10 text-center space-y-4">
-            <Loader2 className="w-10 h-10 text-brand-600 animate-spin mx-auto" />
+            <Loader2 className="w-10 h-10 text-[#155EEF] animate-spin mx-auto" />
             <div>
               <p className="text-sm font-bold text-slate-800">
                 {status === 'uploading' ? 'Uploading to secure S3 storage...' : 'Amazon Bedrock AI extracting structured tokens...'}
@@ -173,7 +173,7 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
             </div>
             <button
               onClick={onClose}
-              className="mt-4 px-6 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors"
+              className="mt-4 px-6 py-2.5 rounded-full bg-[#080F24] text-white text-xs font-bold hover:bg-[#155EEF] transition-colors"
             >
               Done
             </button>

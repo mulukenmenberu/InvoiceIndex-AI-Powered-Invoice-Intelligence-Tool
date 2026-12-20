@@ -26,7 +26,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
         {/* Brand Logo */}
         <a href="#" className="flex items-center gap-2.5 group">
           <InvoiceIndexLogo className="w-8 h-8" />
-          <span className="font-extrabold font-brand text-base tracking-tight text-slate-900 group-hover:text-indigo-950 transition-colors">
+          <span className="font-extrabold font-brand text-base tracking-tight text-slate-900 group-hover:text-brand-900 transition-colors">
             InvoiceIndex
           </span>
         </a>
@@ -124,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
                 {sessionActive ? (
                   <><LayoutDashboard className="w-4 h-4" /><span>Dashboard</span></>
                 ) : (
-                  <><span>Login</span><Sparkles className="w-4 h-4 text-indigo-300" /></>
+                  <><span>Login</span><Sparkles className="w-4 h-4 text-brand-300" /></>
                 )}
               </button>
             </div>

@@ -150,7 +150,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
         </div>
         <button
           onClick={onOpenUpload}
-          className="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-md shadow-brand-500/30 hover:bg-brand-700 transition-colors flex items-center gap-2 self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl bg-[#155EEF] text-white text-xs font-bold shadow-md shadow-[#155EEF]/20 hover:bg-[#2563EB] transition-colors flex items-center gap-2 self-start sm:self-auto"
         >
           <UploadCloud className="w-4 h-4" />
           <span>Upload Invoices</span>

@@ -31,7 +31,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
     {
       name: 'Pro Team',
       badge: 'Most Popular',
-      price: annualBilling ? '$49' : '$59',
+      price: annualBilling ? '$8' : '$10',
       period: 'per month',
       description: 'For growing finance and AP teams needing fast deep search and automated line item exports.',
       features: [
@@ -76,10 +76,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
             <Sparkles className="w-3.5 h-3.5 text-slate-800" />
             <span>Transparent Pricing</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#080F24] tracking-tight">
             Predictable Plans for Every Stage
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#52617A] text-sm sm:text-base">
             Start free, scale effortlessly. Deploy as a managed cloud service or self-host.
           </p>
 
@@ -88,7 +88,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
             <button
               onClick={() => setAnnualBilling(false)}
               className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all ${
-                !annualBilling ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                !annualBilling ? 'bg-white text-[#080F24] shadow-sm' : 'text-[#52617A] hover:text-[#080F24]'
               }`}
             >
               Monthly Billing
@@ -96,7 +96,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
             <button
               onClick={() => setAnnualBilling(true)}
               className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all flex items-center gap-1.5 ${
-                annualBilling ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                annualBilling ? 'bg-slate-900 text-white shadow-sm' : 'text-[#52617A] hover:text-[#080F24]'
               }`}
             >
               <span>Annual Billing</span>
@@ -120,12 +120,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
             >
               <div>
                 <div className="flex items-center justify-between mb-4">
-                  <span className="text-base font-bold text-slate-900">{plan.name}</span>
+                  <span className="text-base font-bold text-[#080F24]">{plan.name}</span>
                   <span
                     className={`text-[11px] font-semibold px-3 py-1 rounded-full ${
                       plan.popular
                         ? 'bg-slate-900 text-white'
-                        : 'bg-slate-100 text-slate-600'
+                        : 'bg-slate-100 text-[#52617A]'
                     }`}
                   >
                     {plan.badge}
@@ -133,13 +133,13 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenDemo, onNa
                 </div>
 
                 <div className="flex items-baseline gap-1.5 my-4">
-                  <span className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight font-mono">
+                  <span className="text-4xl sm:text-5xl font-extrabold text-[#080F24] tracking-tight font-mono">
                     {plan.price}
                   </span>
                   <span className="text-xs text-slate-500 font-medium">{plan.period}</span>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed mb-6">
+                <p className="text-xs text-[#52617A] leading-relaxed mb-6">
                   {plan.description}
                 </p>
 

@@ -36,10 +36,10 @@ export const HowItWorks: React.FC = () => {
             <Workflow className="w-3.5 h-3.5 text-slate-800" />
             <span>Simple 3-Step Flow</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#080F24] tracking-tight">
             How InvoiceIndex Works
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#52617A] text-sm sm:text-base">
             From raw, messy documents to queryable financial intelligence in under three seconds.
           </p>
         </div>
@@ -58,7 +58,7 @@ export const HowItWorks: React.FC = () => {
                     <span className="text-2xl font-bold text-slate-400 font-mono">
                       {item.step}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200/70">
+                    <span className="text-[11px] font-semibold text-[#52617A] bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200/70">
                       {item.badge}
                     </span>
                   </div>
@@ -67,11 +67,11 @@ export const HowItWorks: React.FC = () => {
                     <Icon className="w-5 h-5" />
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 mb-2">
+                  <h3 className="text-base font-bold text-[#080F24] mb-2">
                     {item.title}
                   </h3>
 
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-[#52617A] leading-relaxed">
                     {item.description}
                   </p>
                 </div>

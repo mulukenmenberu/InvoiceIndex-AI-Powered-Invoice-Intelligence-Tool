@@ -107,10 +107,10 @@ export const InteractivePlayground: React.FC = () => {
             <Sparkles className="w-3.5 h-3.5 text-slate-800" />
             <span>Interactive Sandbox</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#080F24] tracking-tight">
             Search Across Every Word Inside Any Invoice
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#52617A] text-sm sm:text-base">
             Unlike basic systems that only tag vendor names, InvoiceIndex deeply indexes every line item, description, tax rate, and note with AI precision.
           </p>
         </div>
@@ -128,10 +128,10 @@ export const InteractivePlayground: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Type to search: 'EC2', '19% VAT', 'Dell Workstations', 'Warranty'..."
-              className="w-full pl-11 pr-28 py-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white transition-all"
+              className="w-full pl-11 pr-28 py-3.5 bg-slate-50 border border-slate-200/80 rounded-2xl text-[#080F24] placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white transition-all"
             />
             <div className="absolute inset-y-0 right-2 flex items-center">
-              <span className="text-[11px] font-mono font-medium text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-xl">
+              <span className="text-[11px] font-mono font-medium text-[#52617A] bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-xl">
                 {filteredInvoices.length} {filteredInvoices.length === 1 ? 'match' : 'matches'}
               </span>
             </div>
@@ -147,7 +147,7 @@ export const InteractivePlayground: React.FC = () => {
                 className={`text-xs px-3 py-1 rounded-full border transition-all ${
                   query.toLowerCase() === pill.toLowerCase()
                     ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                    : 'bg-white text-[#52617A] border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 {pill}
@@ -156,7 +156,7 @@ export const InteractivePlayground: React.FC = () => {
             {query && (
               <button
                 onClick={() => setQuery('')}
-                className="text-xs text-slate-400 hover:text-slate-600 underline ml-auto"
+                className="text-xs text-slate-400 hover:text-[#52617A] underline ml-auto"
               >
                 Clear
               </button>
@@ -185,7 +185,7 @@ export const InteractivePlayground: React.FC = () => {
                     onClick={() => setSelectedInvoice(inv)}
                     className={`cursor-pointer p-4 rounded-2xl transition-all border ${
                       activeInvoice?.id === inv.id
-                        ? 'bg-slate-50 border-slate-400 shadow-sm'
+                        ? 'bg-slate-50 border-[#D6E4FF] shadow-sm'
                         : 'bg-white border-slate-200/70 hover:border-slate-300 hover:bg-slate-50/50'
                     }`}
                   >
@@ -195,20 +195,20 @@ export const InteractivePlayground: React.FC = () => {
                           {inv.vendor.charAt(0)}
                         </div>
                         <div>
-                          <h4 className="text-xs font-bold text-slate-900 line-clamp-1">{inv.vendor}</h4>
+                          <h4 className="text-xs font-bold text-[#080F24] line-clamp-1">{inv.vendor}</h4>
                           <span className="text-[10px] text-slate-500 font-mono">{inv.invoiceNumber}</span>
                         </div>
                       </div>
-                      <span className="text-xs font-mono font-bold text-slate-900">{inv.total}</span>
+                      <span className="text-xs font-mono font-bold text-[#080F24]">{inv.total}</span>
                     </div>
 
-                    <p className="mt-2.5 text-[11px] text-slate-600 bg-white p-2 rounded-lg border border-slate-100 line-clamp-2">
-                      <span className="font-semibold text-slate-900">Matched Content:</span> {inv.highlightSnippet}
+                    <p className="mt-2.5 text-[11px] text-[#52617A] bg-white p-2 rounded-lg border border-slate-100 line-clamp-2">
+                      <span className="font-semibold text-[#080F24]">Matched Content:</span> {inv.highlightSnippet}
                     </p>
 
                     <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400">
                       <span>{inv.date}</span>
-                      <span className="text-slate-600 font-medium flex items-center gap-1">
+                      <span className="text-[#52617A] font-medium flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                         {inv.confidence}% confidence
                       </span>
@@ -226,7 +226,7 @@ export const InteractivePlayground: React.FC = () => {
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold text-slate-900">{activeInvoice.vendor}</span>
+                        <span className="text-sm font-extrabold text-[#080F24]">{activeInvoice.vendor}</span>
                         <span className="text-[10px] bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded-full border border-slate-200">
                           Verified
                         </span>
@@ -235,11 +235,11 @@ export const InteractivePlayground: React.FC = () => {
                     </div>
 
                     {/* Toggle JSON / Card */}
-                    <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-slate-600">
+                    <div className="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold text-[#52617A]">
                       <button
                         onClick={() => setViewMode('card')}
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${
-                          viewMode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
+                          viewMode === 'card' ? 'bg-white text-[#080F24] shadow-sm' : 'hover:text-[#080F24]'
                         }`}
                       >
                         <FileCheck2 className="w-3.5 h-3.5" />
@@ -248,7 +248,7 @@ export const InteractivePlayground: React.FC = () => {
                       <button
                         onClick={() => setViewMode('json')}
                         className={`flex items-center gap-1.5 px-3 py-1 rounded-lg transition-all ${
-                          viewMode === 'json' ? 'bg-white text-slate-900 shadow-sm' : 'hover:text-slate-900'
+                          viewMode === 'json' ? 'bg-white text-[#080F24] shadow-sm' : 'hover:text-[#080F24]'
                         }`}
                       >
                         <Code2 className="w-3.5 h-3.5" />
@@ -298,8 +298,8 @@ export const InteractivePlayground: React.FC = () => {
                               {activeInvoice.lineItems.map((item, idx) => (
                                 <tr key={idx} className="hover:bg-slate-50/50">
                                   <td className="p-2.5 font-medium text-slate-800">{item.desc}</td>
-                                  <td className="p-2.5 text-center text-slate-600">{item.qty}</td>
-                                  <td className="p-2.5 text-right font-mono font-semibold text-slate-900">{item.price}</td>
+                                  <td className="p-2.5 text-center text-[#52617A]">{item.qty}</td>
+                                  <td className="p-2.5 text-right font-mono font-semibold text-[#080F24]">{item.price}</td>
                                 </tr>
                               ))}
                             </tbody>
