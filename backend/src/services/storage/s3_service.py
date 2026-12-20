@@ -32,7 +32,11 @@ class S3Service:
                     "Bucket": self.bucket,
                     "Key": s3_key,
                     "ContentType": content_type,
-                    "ServerSideEncryption": "aws:kms",
+                    # ServerSideEncryption is intentionally omitted — the bucket's
+                    # default KMS encryption policy applies automatically, and
+                    # including it in the presigned params would require the browser
+                    # to send an x-amz-server-side-encryption header that breaks
+                    # the CORS preflight from web clients.
                 },
                 ExpiresIn=expiration,
             )
