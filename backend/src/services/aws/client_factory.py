@@ -16,9 +16,16 @@ def get_boto3_session() -> boto3.Session:
 
 
 def get_s3_client() -> Any:
-    """Return configured S3 client."""
+    """Return S3 client configured to use SigV4 signing.
+
+    SigV4 is required for presigned PUT URLs targeting KMS-encrypted buckets.
+    Without it boto3 defaults to SigV2 which S3 rejects with a 400.
+    """
     session = get_boto3_session()
-    return session.client("s3")
+    return session.client(
+        "s3",
+        config=boto3.session.Config(signature_version="s3v4"),
+    )
 
 
 def get_dynamodb_resource() -> Any:
