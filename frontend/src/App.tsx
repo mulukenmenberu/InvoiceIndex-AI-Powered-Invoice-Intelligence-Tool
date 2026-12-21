@@ -7,6 +7,7 @@ import { UseCasesView } from './features/dashboard/UseCasesView';
 import { InvoiceIndexLogo } from './components/common/InvoiceIndexLogo';
 import { BrandText } from './components/common/BrandText';
 import { Footer } from './components/layout/Footer';
+import { Navbar } from './components/layout/Navbar';
 import { SubmissionEvidenceView } from './features/landing/SubmissionEvidenceView';
 
 export function App() {
@@ -103,19 +104,11 @@ export function App() {
         </div>
       ) : isPublicUseCases ? (
         <div className="min-h-screen bg-slate-50">
-          <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-              <button onClick={() => navigate('/')} className="flex items-center gap-2.5">
-                <InvoiceIndexLogo className="w-8 h-8" />
-                <BrandText size="small" />
-              </button>
-              <div className="flex items-center gap-2">
-                <button onClick={() => navigate('/')} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Back to Landing</button>
-                <button onClick={() => navigate('/login')} className="rounded-xl bg-[#080F24] px-4 py-2 text-xs font-bold text-white hover:bg-[#155EEF]">Open InvoiceIndex</button>
-              </div>
-            </div>
-          </header>
-          <main className="px-4 sm:px-6 py-8 sm:py-12"><UseCasesView /></main>
+          <Navbar
+            onOpenDemo={() => navigate('/login')}
+            onNavigateDashboard={() => navigate(sessionValid ? '/dashboard' : '/login')}
+          />
+          <main className="px-4 sm:px-6 pt-28 pb-12 sm:pt-32 sm:pb-12"><UseCasesView /></main>
           <Footer />
         </div>
       ) : isAuthPage ? (
