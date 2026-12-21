@@ -28,6 +28,13 @@ class TokenResponse(BaseModel):
     plan_tier: str = "free"
 
 
+class ChangePasswordRequest(BaseModel):
+    """Authenticated password change payload."""
+
+    current_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
 class UserProfileResponse(BaseModel):
     """Public user profile data."""
 

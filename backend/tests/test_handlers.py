@@ -244,3 +244,100 @@ def test_process_invoice_s3_event(monkeypatch) -> None:
     assert response["statusCode"] == 200
     assert response["processed_count"] == 1
     assert response["processed_keys"] == ["raw/user-1/inv-test.pdf"]
+
+
+def test_auth_handler_change_password(monkeypatch) -> None:
+    """Password change route verifies the bearer token and delegates securely."""
+    token = create_access_token(user_id="user-password", email="password@example.com")
+    mock_auth = MagicMock()
+    monkeypatch.setattr("src.functions.auth.handler.auth_service", mock_auth)
+
+    event = {
+        "httpMethod": "PUT",
+        "path": "/auth/password",
+        "headers": {"Authorization": f"Bearer {token}"},
+        "body": json.dumps({
+            "current_password": "OldPassword123!",
+            "new_password": "NewPassword456!",
+        }),
+    }
+    response = auth_handler(event)
+
+    assert response["statusCode"] == 200
+    assert json.loads(response["body"])["data"]["password_changed"] is True
+    mock_auth.change_password.assert_called_once_with(
+        "user-password",
+        "OldPassword123!",
+        "NewPassword456!",
+    )
+
+
+def test_auth_handler_change_password_rejects_missing_token(monkeypatch) -> None:
+    """Password change requires a valid bearer token."""
+    mock_auth = MagicMock()
+    monkeypatch.setattr("src.functions.auth.handler.auth_service", mock_auth)
+
+    event = {
+        "httpMethod": "PUT",
+        "path": "/auth/password",
+        "headers": {},
+        "body": json.dumps({
+            "current_password": "OldPassword123!",
+            "new_password": "NewPassword456!",
+        }),
+    }
+    response = auth_handler(event)
+
+    assert response["statusCode"] == 401
+    mock_auth.change_password.assert_not_called()
+
+
+def test_get_invoice_response_preserves_dynamic_extracted_fields(monkeypatch) -> None:
+    """Dynamic key/value fields and extracted tables survive API serialization."""
+    mock_service = MagicMock()
+    mock_service.get_invoice_details.return_value = InvoiceResponse(
+        invoice_id="inv-dynamic",
+        user_id="user-456",
+        invoice_number="INV-DYNAMIC",
+        vendor_name="Example Vendor",
+        vendor_tax_id="GB123456789",
+        issue_date="2026-01-10",
+        due_date="2026-02-10",
+        currency="GBP",
+        subtotal=100.0,
+        tax_amount=20.0,
+        total_amount=120.0,
+        status="PROCESSED",
+        confidence_score=98.5,
+        line_items=[],
+        document_title="Commercial Invoice",
+        key_value_pairs={
+            "Purchase Order": "PO-10042",
+            "Payment Terms": "Net 30",
+            "Delivery Address": "12 Market Street",
+        },
+        tables=[{
+            "name": "Shipping Summary",
+            "Carrier": "Royal Mail",
+            "Tracking Number": "RM-ABC-123",
+        }],
+        extracted_data={"custom_reference": "CR-7788"},
+        s3_key="raw/user-456/inv-dynamic.pdf",
+        created_at="2026-01-10T10:00:00Z",
+    )
+    monkeypatch.setattr("src.functions.get_invoice.handler.invoice_service", mock_service)
+
+    token = create_access_token(user_id="user-456", email="user@example.com")
+    event = {
+        "httpMethod": "GET",
+        "headers": {"Authorization": f"Bearer {token}"},
+        "pathParameters": {"invoiceId": "inv-dynamic"},
+    }
+    response = get_handler(event)
+
+    assert response["statusCode"] == 200
+    body = json.loads(response["body"])
+    data = body["data"]
+    assert data["key_value_pairs"]["Purchase Order"] == "PO-10042"
+    assert data["extracted_data"]["custom_reference"] == "CR-7788"
+    assert data["tables"][0]["Carrier"] == "Royal Mail"

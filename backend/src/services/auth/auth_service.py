@@ -66,6 +66,20 @@ class AuthService:
             plan_tier=user.plan_tier,
         )
 
+    def change_password(self, user_id: str, current_password: str, new_password: str) -> None:
+        """Verify the current password and update the user's stored password hash."""
+        user = self.user_repo.get_by_id(user_id)
+        if not user:
+            raise ValueError("User not found.")
+        if not verify_password(current_password, user.password_hash):
+            raise ValueError("Current password is incorrect.")
+        if verify_password(new_password, user.password_hash):
+            raise ValueError("New password must be different from the current password.")
+
+        user.password_hash = hash_password(new_password)
+        self.user_repo.save(user)
+        logger.info(f"Password changed for user {user_id}")
+
     def get_profile(self, user_id: str) -> UserProfileResponse | None:
         """Fetch user profile information."""
         user = self.user_repo.get_by_id(user_id)

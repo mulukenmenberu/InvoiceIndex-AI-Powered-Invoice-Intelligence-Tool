@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   UploadCloud, 
   ArrowLeft, 
@@ -18,12 +18,29 @@ import { NAV_ITEMS } from './navItems';
 
 interface DashboardLayoutProps {
   onBackToLanding: () => void;
+  onNavigateTab: (tab: DashboardNavTab) => void;
 }
 
 export type DashboardNavTab = 'overview' | 'invoices' | 'taxes' | 'search' | 'settings';
 
-export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLanding }) => {
-  const [activeTab, setActiveTab] = useState<DashboardNavTab>('overview');
+const tabFromPath = (pathname: string): DashboardNavTab => {
+  if (pathname.endsWith('/invoices')) return 'invoices';
+  if (pathname.endsWith('/taxes')) return 'taxes';
+  if (pathname.endsWith('/search')) return 'search';
+  if (pathname.endsWith('/settings')) return 'settings';
+  return 'overview';
+};
+
+export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLanding, onNavigateTab }) => {
+  const [activeTab, setActiveTab] = useState<DashboardNavTab>(() => tabFromPath(window.location.pathname));
+
+  useEffect(() => {
+    const syncTab = () => setActiveTab(tabFromPath(window.location.pathname));
+    window.addEventListener('popstate', syncTab);
+    syncTab();
+    return () => window.removeEventListener('popstate', syncTab);
+  }, []);
+
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const demoName = sessionStorage.getItem('invoiceindex_demo_name') || 'Demo User';
   const demoCompany = sessionStorage.getItem('invoiceindex_demo_company') || 'Personal Workspace';
@@ -67,20 +84,28 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
 
           {/* Navigation Links */}
           <nav className="space-y-1 text-xs font-semibold">
-            {NAV_ITEMS.map(({ tab, label, icon: Icon }) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
-                  activeTab === tab
-                    ? 'bg-[#EFF6FF] text-[#1D4ED8] shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                }`}
-              >
-                <Icon className="w-4 h-4 text-[#155EEF]" />
-                <span>{label}</span>
-              </button>
-            ))}
+            {NAV_ITEMS.map(({ tab, label, icon: Icon }) => {
+              const href = tab === 'overview' ? '/dashboard' : `/dashboard/${tab}`;
+              return (
+                <a
+                  key={tab}
+                  href={href}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setActiveTab(tab);
+                    onNavigateTab(tab);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
+                    activeTab === tab
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] shadow-sm'
+                      : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 text-[#155EEF]" />
+                  <span>{label}</span>
+                </a>
+              );
+            })}
           </nav>
         </div>
 
@@ -144,8 +169,14 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
         <main className="p-6 flex-1">
           {activeTab === 'overview' && (
             <OverviewView 
-              onNavigateInvoices={() => setActiveTab('invoices')}
-              onNavigateSearch={() => setActiveTab('search')}
+              onNavigateInvoices={() => {
+                setActiveTab('invoices');
+                onNavigateTab('invoices');
+              }}
+              onNavigateSearch={() => {
+                setActiveTab('search');
+                onNavigateTab('search');
+              }}
               onOpenUpload={() => setIsUploadOpen(true)}
             />
           )}

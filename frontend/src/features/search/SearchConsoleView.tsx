@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Loader2 } from 'lucide-react';
 import { api, InvoiceResponse } from '../../services/api';
+import { SkeletonSearchResults } from '../../components/common/Skeleton';
 
 export const SearchConsoleView: React.FC = () => {
   const [query, setQuery] = useState('');
@@ -46,6 +47,8 @@ export const SearchConsoleView: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {loading && <SkeletonSearchResults />}
 
       {error && <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{error}</div>}
 

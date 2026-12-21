@@ -23,6 +23,10 @@ export interface InvoiceRecord {
   lineItems: LineItem[];
   rawTextSnippet?: string;
   fileKey: string;
+  documentTitle?: string;
+  keyValuePairs?: Record<string, unknown>;
+  extractedData?: Record<string, unknown>;
+  tables?: Array<Record<string, unknown>>;
 }
 
 export interface SearchFilterState {

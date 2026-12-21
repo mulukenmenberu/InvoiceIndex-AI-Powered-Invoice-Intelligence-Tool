@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Search, Receipt, ChevronDown, Loader2 } from 'lucide-react';
+import { Search, Receipt, ChevronDown, Download } from 'lucide-react';
+import { ExportTableModal } from '../../components/common/ExportTableModal';
+import { SkeletonMetricCards, SkeletonTable } from '../../components/common/Skeleton';
 import { api, InvoiceResponse } from '../../services/api';
 
 function formatAmount(value: number, currency: string): string {
@@ -30,6 +32,7 @@ export const TaxesView: React.FC = () => {
   const [loadError, setLoadError] = useState('');
   const [vendorFilter, setVendorFilter] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -88,23 +91,31 @@ export const TaxesView: React.FC = () => {
           <h2 className="text-xl font-extrabold text-slate-900">Taxes &amp; VAT</h2>
           <p className="text-xs text-slate-500">Tax amounts, rates, and VAT breakdowns extracted from your invoices</p>
         </div>
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={vendorFilter}
-            onChange={(e) => setVendorFilter(e.target.value)}
-            placeholder="Filter taxes by vendor..."
-            className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:bg-white"
-          />
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-80">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={vendorFilter}
+              onChange={(e) => setVendorFilter(e.target.value)}
+              placeholder="Filter taxes by vendor..."
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:bg-white"
+            />
+          </div>
+          <button
+            onClick={() => setExportOpen(true)}
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#D6E4FF] text-[#155EEF] text-xs font-bold hover:bg-[#EFF6FF] transition-colors flex items-center gap-2 shrink-0"
+          >
+            <Download className="w-4 h-4" /> Export
+          </button>
         </div>
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          Loading extracted tax data...
-        </div>
+        <>
+          <SkeletonMetricCards count={4} />
+          <SkeletonTable rows={6} columns={10} />
+        </>
       )}
       {loadError && (
         <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{loadError}</div>
@@ -222,6 +233,35 @@ export const TaxesView: React.FC = () => {
           </div>
         </>
       )}
+
+      <ExportTableModal
+        open={exportOpen}
+        title="Taxes & VAT Register"
+        subtitle="Tax amounts and extracted invoice tax details"
+        columns={[
+          { key: 'vendor', label: 'Vendor' },
+          { key: 'invoice', label: 'Invoice' },
+          { key: 'date', label: 'Date' },
+          { key: 'subtotal', label: 'Subtotal' },
+          { key: 'tax', label: 'Tax' },
+          { key: 'rate', label: 'Rate' },
+          { key: 'total', label: 'Total' },
+          { key: 'type', label: 'Type' },
+          { key: 'vendorTaxId', label: 'Vendor Tax ID' },
+        ]}
+        rows={visibleInvoices.map((invoice) => ({
+          vendor: invoice.vendor_name,
+          invoice: invoice.invoice_number,
+          date: invoice.issue_date || '—',
+          subtotal: formatAmount(invoice.subtotal, invoice.currency),
+          tax: formatAmount(invoice.tax_amount, invoice.currency),
+          rate: effectiveTaxRate(invoice) === null ? '—' : `${effectiveTaxRate(invoice)?.toFixed(2)}%`,
+          total: formatAmount(invoice.total_amount, invoice.currency),
+          type: taxTypeSummary(invoice),
+          vendorTaxId: invoice.vendor_tax_id || '—',
+        }))}
+        onClose={() => setExportOpen(false)}
+      />
     </div>
   );
 };

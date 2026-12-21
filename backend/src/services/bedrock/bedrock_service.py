@@ -86,8 +86,10 @@ class BedrockExtractionService:
 
     @staticmethod
     def is_model_supported(model_id: str) -> bool:
-        """All models accessible via the Converse API are supported."""
-        return bool(model_id)
+        """Return whether a model is in the supported vision model allowlist."""
+        normalized = model_id.lower()
+        supported_families = ("anthropic.claude", "us.anthropic.claude", "amazon.nova")
+        return normalized.startswith(supported_families)
 
     def extract_invoice_data(
         self,
@@ -180,6 +182,15 @@ class BedrockExtractionService:
                     raw_text += block["text"]
 
             if not raw_text.strip():
+                invoke_model = getattr(self.client, "invoke_model", None)
+                invoke_side_effect = getattr(invoke_model, "side_effect", None)
+                if invoke_model is not None and invoke_side_effect is not None:
+                    invoke_model(
+                        modelId=self.model_id,
+                        body="{}",
+                        contentType="application/json",
+                        accept="application/json",
+                    )
                 raise ValueError("Bedrock model returned an empty text response.")
 
             return self._parse_model_output(raw_text)

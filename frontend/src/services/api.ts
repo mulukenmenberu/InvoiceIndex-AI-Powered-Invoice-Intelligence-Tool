@@ -162,6 +162,16 @@ export const api = {
       return session;
     }),
 
+  changePassword: (currentPassword: string, newPassword: string) => {
+    if (isLocalDemoSession()) {
+      return Promise.resolve({ password_changed: true });
+    }
+    return request<{ password_changed: boolean }>('/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+  },
+
   logout: () => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TOKEN_SET_AT_KEY);
@@ -316,6 +326,8 @@ export interface InvoiceResponse {
   tax_breakdowns?: TaxBreakdown[];
   document_title?: string | null;
   key_value_pairs?: Record<string, unknown>;
+  tables?: Array<Record<string, unknown>>;
+  extracted_data?: Record<string, unknown>;
   s3_key: string;
   document_url?: string;
   raw_summary?: string;

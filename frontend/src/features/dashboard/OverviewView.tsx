@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
+import { ExportTableModal } from '../../components/common/ExportTableModal';
+import { SkeletonMetricCards, SkeletonTable } from '../../components/common/Skeleton';
 import { api, InvoiceResponse } from '../../services/api';
 import { 
   FileText, 
@@ -21,6 +24,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onOpenUpload,
 }) => {
   const [invoices, setInvoices] = useState<InvoiceResponse[]>([]);
+  const [exportOpen, setExportOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -85,10 +89,16 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         </div>
       </div>
 
-      {loading && <div className="text-xs text-slate-500">Loading live workspace data...</div>}
+      {loading && (
+        <>
+          <SkeletonMetricCards />
+          <SkeletonTable rows={5} columns={5} />
+        </>
+      )}
       {error && <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{error}</div>}
 
-      {/* Metrics Row */}
+      {!loading && (
+        <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {stats.map((s, idx) => {
           const Icon = s.icon;
@@ -114,13 +124,22 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <h3 className="text-sm font-bold text-slate-900">Recent Invoice Ingests</h3>
             <p className="text-xs text-slate-400">Processed by Amazon Bedrock extraction pipeline</p>
           </div>
-          <button
-            onClick={onNavigateInvoices}
-            className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
-          >
-            <span>View All</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setExportOpen(true)}
+              className="text-xs font-semibold text-[#155EEF] hover:text-[#080F24] flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-[#EFF6FF]"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export</span>
+            </button>
+            <button
+              onClick={onNavigateInvoices}
+              className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+            >
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -153,6 +172,29 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
           </table>
         </div>
       </div>
+      </>
+      )}
+
+      <ExportTableModal
+        open={exportOpen}
+        title="Recent Invoice Ingests"
+        subtitle="Workspace dashboard export"
+        columns={[
+          { key: 'vendor', label: 'Vendor' },
+          { key: 'invoiceNumber', label: 'Invoice Number' },
+          { key: 'date', label: 'Date' },
+          { key: 'amount', label: 'Amount' },
+          { key: 'status', label: 'AI Extraction' },
+        ]}
+        rows={recentInvoices.map((invoice) => ({
+          vendor: invoice.vendor_name,
+          invoiceNumber: invoice.invoice_number,
+          date: invoice.issue_date || 'Pending',
+          amount: `${invoice.currency} ${invoice.total_amount.toFixed(2)}`,
+          status: invoice.status,
+        }))}
+        onClose={() => setExportOpen(false)}
+      />
 
     </div>
   );
