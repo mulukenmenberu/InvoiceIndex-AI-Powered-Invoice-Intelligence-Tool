@@ -67,6 +67,7 @@ class Invoice:
     # Search indexing tokens
     search_tokens: list[str] = field(default_factory=list)
     error_message: str | None = None
+    quota_reserved: bool = False
     created_at: str = ""
     updated_at: str = ""
 
@@ -166,6 +167,7 @@ class Invoice:
             tax_breakdowns=clean.get("tax_breakdowns", []),
             search_tokens=clean.get("search_tokens", []),
             error_message=clean.get("error_message"),
+            quota_reserved=bool(clean.get("quota_reserved", False)),
             created_at=clean.get("created_at", ""),
             updated_at=clean.get("updated_at", ""),
         )

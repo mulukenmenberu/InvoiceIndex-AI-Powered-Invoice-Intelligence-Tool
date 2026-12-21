@@ -29,6 +29,16 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
 
     try:
         body = json.loads(event.get("body", "{}"))
+        raw_path = event.get("path", "") or event.get("rawPath", "")
+        if raw_path.endswith("/quota"):
+            return success_response(invoice_service.user_repo.get_daily_upload_quota(user_id))
+        if raw_path.endswith("/cancel"):
+            cancelled = invoice_service.cancel_upload(user_id=user_id, invoice_id=str(body.get("invoice_id", "")))
+            if not cancelled:
+                return error_response("Invoice upload not found", status_code=404)
+            quota = invoice_service.user_repo.get_daily_upload_quota(user_id)
+            return success_response({"cancelled": True, "quota": quota})
+
         upload_req = InvoiceUploadRequest(**body)
 
         result = invoice_service.initiate_upload(

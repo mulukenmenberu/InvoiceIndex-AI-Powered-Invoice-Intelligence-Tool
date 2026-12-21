@@ -16,8 +16,10 @@ def test_upload_initiation_failure_safety_url_generation_fails() -> None:
     mock_s3 = MagicMock()
     mock_s3.generate_presigned_upload_url.side_effect = Exception("S3 Service Unavailable")
     mock_repo = MagicMock()
+    mock_user_repo = MagicMock()
+    mock_user_repo.reserve_daily_upload.return_value = {"date": "2026-12-21", "used": 1, "limit": 3, "allowed": True}
 
-    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo)
+    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo, user_repo=mock_user_repo)
 
     with pytest.raises(Exception, match="S3 Service Unavailable"):
         service.initiate_upload(
@@ -36,8 +38,10 @@ def test_upload_initiation_failure_safety_db_save_fails() -> None:
     mock_s3.generate_presigned_upload_url.return_value = "https://s3.amazonaws.com/test/raw/user-100/inv.pdf"
     mock_repo = MagicMock()
     mock_repo.save.side_effect = Exception("DynamoDB write error")
+    mock_user_repo = MagicMock()
+    mock_user_repo.reserve_daily_upload.return_value = {"date": "2026-12-21", "used": 1, "limit": 3, "allowed": True}
 
-    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo)
+    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo, user_repo=mock_user_repo)
 
     with pytest.raises(Exception, match="DynamoDB write error"):
         service.initiate_upload(
@@ -56,8 +60,11 @@ def test_upload_initiation_signed_content_type_matches_request() -> None:
     mock_s3 = MagicMock()
     mock_s3.generate_presigned_upload_url.return_value = "https://s3.amazonaws.com/test/raw/user-100/inv.jpg"
     mock_repo = MagicMock()
+    mock_user_repo = MagicMock()
+    mock_user_repo.reserve_daily_upload.return_value = {"date": "2026-12-21", "used": 1, "limit": 3, "allowed": True}
+    mock_user_repo.get_daily_upload_quota.return_value = {"date": "2026-12-21", "used": 1, "limit": 3}
 
-    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo)
+    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo, user_repo=mock_user_repo)
 
     # Request with image/jpg should be normalized to image/jpeg in S3 signing and in DB
     result = service.initiate_upload(
@@ -645,3 +652,60 @@ def test_api_handlers_do_not_leak_internal_errors(monkeypatch) -> None:
     assert "SECRET DATABASE" not in body_search["error"]["message"]
     assert "Failed to execute invoice search" in body_search["error"]["message"]
 
+
+
+def test_daily_upload_quota_rejects_fourth_upload() -> None:
+    """A fourth upload in the same UTC day is rejected before S3 or DynamoDB writes."""
+    mock_s3 = MagicMock()
+    mock_repo = MagicMock()
+    mock_user_repo = MagicMock()
+    mock_user_repo.reserve_daily_upload.return_value = {
+        "date": "2026-12-21",
+        "used": 3,
+        "limit": 3,
+        "allowed": False,
+    }
+
+    service = InvoiceService(s3_service=mock_s3, invoice_repo=mock_repo, user_repo=mock_user_repo)
+
+    with pytest.raises(ValueError, match="Daily upload limit reached"):
+        service.initiate_upload(
+            user_id="user-limited",
+            file_name="fourth.pdf",
+            content_type="application/pdf",
+        )
+
+    mock_s3.generate_presigned_upload_url.assert_not_called()
+    mock_repo.save.assert_not_called()
+
+
+def test_daily_upload_quota_releases_failed_processing() -> None:
+    """A failed Bedrock extraction releases the user's reserved upload slot."""
+    mock_s3 = MagicMock()
+    mock_s3.get_document_bytes.side_effect = Exception("Unable to read document")
+    mock_invoice_repo = MagicMock()
+    invoice = Invoice(
+        invoice_id="inv-failed",
+        user_id="user-100",
+        s3_key="raw/user-100/inv-failed.pdf",
+        file_name="inv-failed.pdf",
+        content_type="application/pdf",
+        status="UPLOADED",
+        quota_reserved=True,
+    )
+    mock_invoice_repo.find_by_s3_key.return_value = invoice
+    mock_invoice_repo.save.return_value = None
+    mock_user_repo = MagicMock()
+
+    service = InvoiceService(
+        s3_service=mock_s3,
+        invoice_repo=mock_invoice_repo,
+        bedrock_service=MagicMock(),
+        user_repo=mock_user_repo,
+    )
+
+    with pytest.raises(Exception):
+        service.process_s3_document("raw/user-100/inv-failed.pdf")
+
+    mock_user_repo.release_daily_upload.assert_called_once_with("user-100")
+    assert invoice.quota_reserved is False

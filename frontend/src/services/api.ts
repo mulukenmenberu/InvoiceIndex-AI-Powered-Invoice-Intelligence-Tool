@@ -162,6 +162,16 @@ export const api = {
       return session;
     }),
 
+  changePassword: (currentPassword: string, newPassword: string) => {
+    if (isLocalDemoSession()) {
+      return Promise.resolve({ password_changed: true });
+    }
+    return request<{ password_changed: boolean }>('/auth/password', {
+      method: 'PUT',
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+  },
+
   logout: () => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(TOKEN_SET_AT_KEY);
@@ -228,6 +238,19 @@ export const api = {
     return request<{ deleted: boolean }>(`/invoices/${encodeURIComponent(invoiceId)}`, { method: 'DELETE' });
   },
 
+  getUploadQuota: () => {
+    if (isLocalDemoSession()) return Promise.resolve({ date: new Date().toISOString().slice(0, 10), used: 0, limit: 3 });
+    return request<UploadQuota>('/invoices/quota');
+  },
+
+  cancelUpload: (invoiceId: string) => {
+    if (isLocalDemoSession()) return Promise.resolve({ cancelled: true, quota: { date: new Date().toISOString().slice(0, 10), used: 0, limit: 3 } });
+    return request<{ cancelled: boolean; quota: UploadQuota }>('/invoices/upload/cancel', {
+      method: 'POST',
+      body: JSON.stringify({ invoice_id: invoiceId }),
+    });
+  },
+
   initiateUpload: (file: File) => {
     if (isLocalDemoSession()) {
       const invoiceId = `demo-upload-${crypto.randomUUID()}`;
@@ -236,6 +259,7 @@ export const api = {
         upload_url: 'local-demo-upload',
         s3_key: `demo/${file.name}`,
         expires_in_seconds: 900,
+        quota: { date: new Date().toISOString().slice(0, 10), used: 1, limit: 3 },
       });
     }
 
@@ -286,11 +310,18 @@ export interface DemoSession {
   plan_tier: string;
 }
 
+export interface UploadQuota {
+  date: string;
+  used: number;
+  limit: number;
+}
+
 export interface UploadResponse {
   invoice_id: string;
   upload_url: string;
   s3_key: string;
   expires_in_seconds: number;
+  quota: UploadQuota;
 }
 
 export interface TaxBreakdown {
@@ -316,6 +347,8 @@ export interface InvoiceResponse {
   tax_breakdowns?: TaxBreakdown[];
   document_title?: string | null;
   key_value_pairs?: Record<string, unknown>;
+  tables?: Array<Record<string, unknown>>;
+  extracted_data?: Record<string, unknown>;
   s3_key: string;
   document_url?: string;
   raw_summary?: string;

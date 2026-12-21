@@ -38,7 +38,10 @@ export function App() {
         <DemoEntryPage onBack={() => navigate('/')} />
       ) : requiresSession ? (
         sessionValid ? (
-          <DashboardLayout onBackToLanding={() => navigate('/')} />
+          <DashboardLayout
+            onBackToLanding={() => navigate('/')}
+            onNavigateTab={(tab) => navigate(tab === 'overview' ? '/dashboard' : `/dashboard/${tab}`)}
+          />
         ) : (
           <DemoEntryPage onBack={() => navigate('/')} />
         )

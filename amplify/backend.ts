@@ -56,12 +56,8 @@ const usersTable = new dynamodb.Table(stack, 'InvoiceIndexUsersTableV2', {
   pointInTimeRecoverySpecification: { pointInTimeRecoveryEnabled: true },
   removalPolicy: cdk.RemovalPolicy.RETAIN,
 });
-// GSI1 (gsi1pk/gsi1sk) is managed out-of-band via CLI — not declared here
-// because CloudFormation cannot update a GSI key schema once created.
-// The index was created manually:
-//   aws dynamodb update-table --table-name <name> \
-//     --attribute-definitions AttributeName=gsi1pk,AttributeType=S AttributeName=gsi1sk,AttributeType=S \
-//     --global-secondary-index-updates '[{"Create":{"IndexName":"GSI1",...}}]'
+// GSI1 (gsi1pk/gsi1sk) is managed by the existing deployment workflow.
+// It must exist for email lookup; add it during a fresh table deployment.
 
 const invoicesTable = new dynamodb.Table(stack, 'InvoiceIndexInvoicesTable', {
   partitionKey: { name: 'pk', type: dynamodb.AttributeType.STRING },
@@ -184,7 +180,10 @@ addRoute('auth/login',            'POST',   authFunction);
 addRoute('auth/register',         'POST',   authFunction);
 addRoute('auth/signup',           'POST',   authFunction);
 addRoute('auth/me',               'GET',    authFunction);
+addRoute('auth/password', 'PUT', authFunction);
 addRoute('invoices/upload',       'POST',   uploadFunction);
+addRoute('invoices/upload/cancel', 'POST', uploadFunction);
+addRoute('invoices/quota', 'GET', uploadFunction);
 addRoute('invoices/search',       'GET',    searchFunction);
 addRoute('invoices',              'GET',    searchFunction);
 addRoute('invoices/{invoiceId}',  'GET',    getFunction);

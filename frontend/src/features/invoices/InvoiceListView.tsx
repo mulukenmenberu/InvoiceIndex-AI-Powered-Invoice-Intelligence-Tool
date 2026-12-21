@@ -8,12 +8,64 @@ import {
   X,
   CheckCircle2,
   AlertCircle,
+  Download,
+  PanelRightOpen,
 } from 'lucide-react';
+import { ExportTableModal } from '../../components/common/ExportTableModal';
+import { SkeletonTable } from '../../components/common/Skeleton';
 import { InvoiceRecord } from '../../types';
 import { api, InvoiceResponse } from '../../services/api';
 
 interface InvoiceListViewProps {
   onOpenUpload: () => void;
+}
+
+function formatDetailLabel(value: string): string {
+  return value.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function formatDetailValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'number') return Number.isFinite(value) ? String(value) : '—';
+  if (Array.isArray(value)) return value.map(formatDetailValue).filter((item) => item !== '—').join(', ') || '—';
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).filter(([, nested]) => nested !== null && nested !== undefined && nested !== '');
+    if (!entries.length) return '—';
+    return entries.map(([key, nested]) => `${formatDetailLabel(key)}: ${formatDetailValue(nested)}`).join(' · ');
+  }
+  return String(value);
+}
+
+function getDynamicDetails(invoice: InvoiceRecord): Array<[string, unknown]> {
+  const details: Array<[string, unknown]> = [];
+  if (invoice.documentTitle) details.push(['Document type', invoice.documentTitle]);
+  if (invoice.vendorTaxId) details.push(['Vendor tax ID', invoice.vendorTaxId]);
+  if (invoice.dueDate) details.push(['Due date', invoice.dueDate]);
+  if (invoice.currency) details.push(['Currency', invoice.currency]);
+
+  const sources = [invoice.keyValuePairs, invoice.extractedData];
+  const seen = new Set(details.map(([key]) => key.toLowerCase()));
+  for (const source of sources) {
+    if (!source) continue;
+    for (const [key, value] of Object.entries(source)) {
+      const normalizedKey = formatDetailLabel(key);
+      if (seen.has(normalizedKey.toLowerCase()) || normalizedKey.toLowerCase() in {
+        vendorname: true,
+        invoicenumber: true,
+        invoicedate: true,
+        issueDate: true,
+        duedate: true,
+        subtotal: true,
+        taxamount: true,
+        totalamount: true,
+      }) continue;
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) continue;
+      seen.add(normalizedKey.toLowerCase());
+      details.push([normalizedKey, value]);
+    }
+  }
+  return details;
 }
 
 function toInvoiceRecord(invoice: InvoiceResponse): InvoiceRecord {
@@ -30,6 +82,11 @@ function toInvoiceRecord(invoice: InvoiceResponse): InvoiceRecord {
     status: invoice.status.toLowerCase() as InvoiceRecord['status'],
     confidenceScore: invoice.confidence_score,
     fileKey: invoice.s3_key,
+    vendorTaxId: invoice.vendor_tax_id || undefined,
+    documentTitle: invoice.document_title || undefined,
+    keyValuePairs: invoice.key_value_pairs,
+    extractedData: invoice.extracted_data,
+    tables: invoice.tables,
     lineItems: invoice.line_items.map((item, index) => ({
       id: `${invoice.invoice_id}-${index}`,
       description: item.description,
@@ -46,6 +103,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
   const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const showToast = (type: 'success' | 'error', message: string) => {
     setToast({ type, message });
@@ -148,13 +206,15 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
           <h2 className="text-xl font-extrabold text-slate-900">Invoices</h2>
           <p className="text-xs text-slate-500">Manage and inspect AI-extracted invoices</p>
         </div>
-        <button
-          onClick={onOpenUpload}
-          className="px-4 py-2.5 rounded-xl bg-[#155EEF] text-white text-xs font-bold shadow-md shadow-[#155EEF]/20 hover:bg-[#2563EB] transition-colors flex items-center gap-2 self-start sm:self-auto"
-        >
-          <UploadCloud className="w-4 h-4" />
-          <span>Upload Invoices</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={onOpenUpload}
+            className="px-4 py-2.5 rounded-xl bg-[#155EEF] text-white text-xs font-bold shadow-md shadow-[#155EEF]/20 hover:bg-[#2563EB] transition-colors flex items-center gap-2"
+          >
+            <UploadCloud className="w-4 h-4" />
+            <span>Upload Invoices</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -170,16 +230,25 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
           />
         </div>
 
-        <div className="text-xs font-semibold text-slate-500">
-          Showing {filtered.length} of {invoices.length} invoices
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="text-xs font-semibold text-slate-500">
+            Showing {filtered.length} of {invoices.length} invoices
+          </div>
+          <button
+            onClick={() => setExportOpen(true)}
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#D6E4FF] text-[#155EEF] text-xs font-bold hover:bg-[#EFF6FF] transition-colors flex items-center gap-2"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
+          </button>
         </div>
       </div>
 
-      {loading && <div className="text-xs text-slate-500">Loading invoices from AWS...</div>}
+      {loading && <SkeletonTable rows={6} columns={7} />}
       {loadError && <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">{loadError}</div>}
 
       {/* Table & Detail Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {!loading && <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* Table Column */}
         <div className={`${selectedInvoice ? 'lg:col-span-7' : 'lg:col-span-12'} bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden`}>
@@ -192,6 +261,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                   <th className="p-3.5">Date</th>
                   <th className="p-3.5 text-right">Total</th>
                   <th className="p-3.5 text-center">Confidence</th>
+                  <th className="p-3.5 min-w-[180px]">Additional Details</th>
                   <th className="p-3.5 text-right">Actions</th>
                 </tr>
               </thead>
@@ -215,8 +285,30 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                         {inv.confidenceScore}%
                       </span>
                     </td>
+                    <td className="p-3.5 align-top">
+                      <div className="space-y-1 min-w-[170px]">
+                        {getDynamicDetails(inv).slice(0, 3).map(([label, value]) => (
+                          <div key={label} className="flex items-baseline gap-1.5">
+                            <span className="text-[9px] font-bold uppercase tracking-wide text-slate-400 shrink-0">{label}</span>
+                            <span className="text-[11px] font-semibold text-slate-700 truncate">{formatDetailValue(value)}</span>
+                          </div>
+                        ))}
+                        {getDynamicDetails(inv).length === 0 && <span className="text-[11px] text-slate-400">No extra fields</span>}
+                      </div>
+                    </td>
                     <td className="p-3.5 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-1">
+                      <button
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedInvoice(inv);
+                        }}
+                        title="Show invoice details"
+                        aria-label="Show invoice details"
+                        className="p-1 text-[#155EEF] hover:text-[#080F24] hover:bg-[#EFF6FF] rounded-lg transition-colors"
+                      >
+                        <PanelRightOpen className="w-4 h-4" />
+                      </button>
                       <button
                         onClick={() => handleView(inv.id)}
                         title="View invoice"
@@ -275,6 +367,38 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
               </div>
             </div>
 
+            {getDynamicDetails(selectedInvoice).length > 0 && (
+              <div>
+                <h4 className="text-xs font-bold text-slate-700 mb-2">Additional Invoice Information</h4>
+                <div className="rounded-xl border border-slate-200 overflow-hidden">
+                  {getDynamicDetails(selectedInvoice).map(([label, value], index) => (
+                    <div key={`${label}-${index}`} className="grid grid-cols-[minmax(110px,42%)_minmax(0,58%)] text-xs border-b border-slate-100 last:border-b-0">
+                      <div className="px-3 py-2 bg-slate-50 text-slate-500 font-semibold">{label}</div>
+                      <div className="px-3 py-2 text-slate-800 break-words">{formatDetailValue(value)}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedInvoice.tables && selectedInvoice.tables.length > 0 && (
+              <div>
+                <h4 className="text-xs font-bold text-slate-700 mb-2">Extracted Tables</h4>
+                <div className="space-y-2">
+                  {selectedInvoice.tables.map((table, tableIndex) => (
+                    <div key={tableIndex} className="rounded-xl border border-slate-200 overflow-hidden">
+                      {Object.entries(table).map(([label, value], index) => (
+                        <div key={`${label}-${index}`} className="grid grid-cols-[minmax(110px,42%)_minmax(0,58%)] text-xs border-b border-slate-100 last:border-b-0">
+                          <div className="px-3 py-2 bg-slate-50 text-slate-500 font-semibold">{formatDetailLabel(label)}</div>
+                          <div className="px-3 py-2 text-slate-800 break-words">{formatDetailValue(value)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div>
               <h4 className="text-xs font-bold text-slate-700 mb-2">Extracted Line Items</h4>
               <div className="space-y-2">
@@ -292,7 +416,45 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
           </div>
         )}
 
-      </div>
+      </div>}
+
+      <ExportTableModal
+        open={exportOpen}
+        title="Invoice Register"
+        subtitle="AI-extracted invoice records"
+        columns={[
+          { key: 'vendor', label: 'Vendor' },
+          { key: 'invoiceNumber', label: 'Invoice Number' },
+          { key: 'date', label: 'Date' },
+          { key: 'dueDate', label: 'Due Date' },
+          { key: 'currency', label: 'Currency' },
+          { key: 'subtotal', label: 'Subtotal' },
+          { key: 'tax', label: 'Tax' },
+          { key: 'total', label: 'Total' },
+          { key: 'confidence', label: 'Confidence' },
+          { key: 'status', label: 'Status' },
+          { key: 'additionalDetails', label: 'Additional Details' },
+        ]}
+        rows={filtered.map((invoice) => {
+          const details = getDynamicDetails(invoice)
+            .map(([label, value]) => `${label}: ${formatDetailValue(value)}`)
+            .join(' · ');
+          return {
+            vendor: invoice.vendorName,
+            invoiceNumber: invoice.invoiceNumber,
+            date: invoice.issueDate,
+            dueDate: invoice.dueDate,
+            currency: invoice.currency,
+            subtotal: invoice.subtotal,
+            tax: invoice.taxAmount,
+            total: invoice.totalAmount,
+            confidence: `${invoice.confidenceScore}%`,
+            status: invoice.status,
+            additionalDetails: details,
+          };
+        })}
+        onClose={() => setExportOpen(false)}
+      />
 
       {(viewLoading || viewInvoice) && (
         <div className="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -339,6 +501,19 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                     <div className="p-3 bg-slate-50 rounded-xl"><span className="block text-slate-400">Total</span><strong>{viewInvoice?.currency} {viewInvoice?.total_amount.toFixed(2)}</strong></div>
                   </div>
                   {viewInvoice?.raw_summary && <p className="text-xs text-slate-600 bg-slate-50 rounded-xl p-3">{viewInvoice.raw_summary}</p>}
+                  {viewInvoice?.key_value_pairs && Object.keys(viewInvoice.key_value_pairs).length > 0 && (
+                    <div>
+                      <h5 className="text-xs font-bold text-slate-700 mb-2">Additional Invoice Information</h5>
+                      <div className="rounded-xl border border-slate-200 overflow-hidden">
+                        {Object.entries(viewInvoice.key_value_pairs).map(([label, value], index) => (
+                          <div key={`${label}-${index}`} className="grid grid-cols-[minmax(110px,42%)_minmax(0,58%)] text-xs border-b border-slate-100 last:border-b-0">
+                            <div className="px-3 py-2 bg-slate-50 text-slate-500 font-semibold">{formatDetailLabel(label)}</div>
+                            <div className="px-3 py-2 text-slate-800 break-words">{formatDetailValue(value)}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {!viewInvoice?.document_url && localStorage.getItem('invoiceindex_access_token') === 'local-demo-session' && (
                     <p className="text-xs text-slate-400 text-center">Original document preview is available in AWS deployment.</p>
                   )}

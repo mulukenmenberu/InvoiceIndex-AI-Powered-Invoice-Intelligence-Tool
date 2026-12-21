@@ -7,7 +7,7 @@ from aws_lambda_powertools.utilities.typing import LambdaContext
 from pydantic import ValidationError
 
 from src.core.logging import logger
-from src.schemas.auth import UserLoginRequest, UserRegisterRequest
+from src.schemas.auth import ChangePasswordRequest, UserLoginRequest, UserRegisterRequest
 from src.services.auth.auth_service import AuthService
 from src.utils.responses import error_response, success_response
 from src.utils.security import decode_access_token, extract_bearer_token
@@ -46,7 +46,16 @@ def handler(event: dict[str, Any], context: LambdaContext | None = None) -> dict
             result = auth_service.login(req)
             return success_response(result.model_dump(), status_code=200)
 
-        # 3. User Profile: GET /auth/me
+        # 3. Password Change: PUT /auth/password
+        if http_method in ('PUT', 'POST') and raw_path.endswith('/password'):
+            payload = decode_access_token(extract_bearer_token(event) or '')
+            if not payload:
+                return error_response("Authorization token required", status_code=401)
+            req = ChangePasswordRequest(**body)
+            auth_service.change_password(payload["sub"], req.current_password, req.new_password)
+            return success_response({"password_changed": True})
+
+        # 4. User Profile: GET /auth/me
         if http_method == "GET" and raw_path.endswith("/me"):
             token = extract_bearer_token(event)
             if not token:
