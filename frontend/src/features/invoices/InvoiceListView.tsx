@@ -5,7 +5,9 @@ import {
   Trash2,
   Eye,
   ExternalLink,
-  X
+  X,
+  CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { InvoiceRecord } from '../../types';
 import { api, InvoiceResponse } from '../../services/api';
@@ -42,6 +44,13 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const showToast = (type: 'success' | 'error', message: string) => {
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 3500);
+  };
 
   useEffect(() => {
     let active = true;
@@ -79,17 +88,59 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
   };
 
   const handleDelete = async (id: string) => {
+    setConfirmDeleteId(null);
     try {
       await api.deleteInvoice(id);
       setInvoices((current) => current.filter((invoice) => invoice.id !== id));
       if (selectedInvoice?.id === id) setSelectedInvoice(null);
+      showToast('success', 'Invoice deleted successfully.');
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : 'Unable to delete invoice');
+      showToast('error', error instanceof Error ? error.message : 'Unable to delete invoice');
     }
   };
 
   return (
     <div className="space-y-6">
+      {/* Toast notification */}
+      {toast && (
+        <div className={`fixed top-5 right-5 z-[100] flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold animate-in fade-in slide-in-from-top-2 ${
+          toast.type === 'success' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+        }`}>
+          {toast.type === 'success'
+            ? <CheckCircle2 className="w-4 h-4 shrink-0" />
+            : <AlertCircle className="w-4 h-4 shrink-0" />}
+          {toast.message}
+        </div>
+      )}
+
+      {/* Delete confirm dialog */}
+      {confirmDeleteId && (
+        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 shadow-2xl border border-slate-200 max-w-sm w-full text-center space-y-4">
+            <div className="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center mx-auto">
+              <Trash2 className="w-5 h-5 text-rose-600" />
+            </div>
+            <div>
+              <h4 className="text-sm font-extrabold text-slate-900">Delete this invoice?</h4>
+              <p className="text-xs text-slate-500 mt-1">This will permanently remove the invoice and its extracted data. This cannot be undone.</p>
+            </div>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setConfirmDeleteId(null)}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => handleDelete(confirmDeleteId)}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -99,7 +150,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
         </div>
         <button
           onClick={onOpenUpload}
-          className="px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-md shadow-brand-500/30 hover:bg-brand-700 transition-colors flex items-center gap-2 self-start sm:self-auto"
+          className="px-4 py-2.5 rounded-xl bg-[#155EEF] text-white text-xs font-bold shadow-md shadow-[#155EEF]/20 hover:bg-[#2563EB] transition-colors flex items-center gap-2 self-start sm:self-auto"
         >
           <UploadCloud className="w-4 h-4" />
           <span>Upload Invoices</span>
@@ -174,7 +225,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDelete(inv.id)}
+                        onClick={() => setConfirmDeleteId(inv.id)}
                         title="Delete invoice"
                         className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
                       >

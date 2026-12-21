@@ -55,11 +55,11 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-xl p-7 sm:p-9">
-        <button onClick={onBack} className="text-xs font-semibold text-slate-500 hover:text-slate-900">← Back to website</button>
+        <button onClick={onBack} className="text-xs font-semibold text-slate-500 hover:text-[#080F24]">← Back to website</button>
         <div className="mt-6 flex items-center gap-3">
           <InvoiceIndexLogo className="w-10 h-10" />
           <div>
-            <h1 className="text-xl font-extrabold text-slate-900">
+            <h1 className="text-xl font-extrabold text-[#080F24]">
               {mode === 'signin' ? 'Sign in to InvoiceIndex' : 'Create your workspace'}
             </h1>
             <p className="text-xs text-slate-500">
@@ -70,13 +70,13 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
         <div className="mt-6 flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
           <button
             onClick={() => { setMode('signin'); setError(''); }}
-            className={`flex-1 py-2 rounded-lg transition-colors ${mode === 'signin' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`flex-1 py-2 rounded-lg transition-colors ${mode === 'signin' ? 'bg-white text-[#080F24] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
           >
             Sign in
           </button>
           <button
             onClick={() => { setMode('signup'); setError(''); }}
-            className={`flex-1 py-2 rounded-lg transition-colors ${mode === 'signup' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+            className={`flex-1 py-2 rounded-lg transition-colors ${mode === 'signup' ? 'bg-white text-[#080F24] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
           >
             Create account
           </button>

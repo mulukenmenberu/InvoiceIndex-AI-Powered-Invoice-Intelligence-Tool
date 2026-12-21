@@ -33,6 +33,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         aria-hidden="true"
       />
 
+      {/* <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/bg.svg')" }}
+        aria-hidden="true"
+      /> */}
+
       {/* Soft overlay */}
       <div
         className="absolute inset-0 bg-white/30"
@@ -46,9 +52,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         <div className="flex-1 max-w-xl">
 
           {/* Breadcrumb pill */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-indigo-200 text-xs font-semibold text-slate-700 shadow-sm mb-7">
-            <Zap className="w-3.5 h-3.5 text-indigo-500" />
-            <span className="text-indigo-600">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 border border-[#D6E4FF] text-xs font-semibold text-slate-700 shadow-sm mb-7">
+            <Zap className="w-3.5 h-3.5 text-[#155EEF]" />
+            <span className="text-[#155EEF]">
               AI Invoice Intelligence
             </span>
             <span className="text-slate-300">/</span>
@@ -64,7 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               sm:text-5xl
               lg:text-[3.4rem]
               font-extrabold
-              text-slate-950
+              text-[#080F24]
               leading-[1.08]
               tracking-[-0.065em]
             "
@@ -79,7 +85,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Gradient highlighted word */}
             <span className="relative inline-block whitespace-nowrap">
 
-              <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#2563EB] via-[#2563EB] to-[#2563EB] bg-clip-text text-transparent">
                 Invoices
               </span>
 
@@ -107,9 +113,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     y2="0"
                     gradientUnits="userSpaceOnUse"
                   >
-                    <stop stopColor="#818CF8" />
-                    <stop offset="0.5" stopColor="#6366F1" />
-                    <stop offset="1" stopColor="#3B82F6" />
+                    <stop stopColor="#155EEF" />
+                    <stop offset="0.5" stopColor="#2563EB" />
+                    <stop offset="1" stopColor="#155EEF" />
                   </linearGradient>
                 </defs>
               </svg>
@@ -117,7 +123,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </h1>
 
           {/* Sub-headline */}
-          <p className="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed max-w-md">
+          <p className="mt-6 text-base sm:text-lg text-[#52617A] leading-relaxed max-w-md">
             Extract, search, and analyze your financial documents
             with the power of AI — instantly and accurately.
           </p>
@@ -126,7 +132,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="mt-7 flex flex-wrap gap-5">
 
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <Zap className="w-4 h-4 text-indigo-500" />
+              <Zap className="w-4 h-4 text-[#155EEF]" />
               Extract<br />
               <span className="font-normal text-slate-500">
                 Line Items
@@ -134,7 +140,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </span>
 
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <Search className="w-4 h-4 text-indigo-500" />
+              <Search className="w-4 h-4 text-[#155EEF]" />
               Search<br />
               <span className="font-normal text-slate-500">
                 Every Word
@@ -142,7 +148,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </span>
 
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-              <BarChart3 className="w-4 h-4 text-indigo-500" />
+              <BarChart3 className="w-4 h-4 text-[#155EEF]" />
               Get Insights<br />
               <span className="font-normal text-slate-500">
                 with Ease
@@ -156,18 +162,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <button
               onClick={onNavigateDashboard}
-              className="flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 text-white text-sm font-bold shadow-md hover:bg-slate-800 active:scale-95 transition-all"
+              className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#080F24] text-white text-sm font-bold shadow-md shadow-[#155EEF]/10 hover:bg-[#155EEF] active:scale-95 transition-all"
             >
               Start for Free
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-[#60A5FA]" />
             </button>
 
             <button
               onClick={onOpenDemo}
-              className="flex items-center gap-2 px-5 py-3 rounded-full text-slate-700 text-sm font-semibold hover:text-slate-900 transition-colors"
+              className="flex items-center gap-2 px-5 py-3 rounded-full bg-white/70 border border-[#D6E4FF] text-[#080F24] text-sm font-semibold hover:bg-[#EFF6FF] hover:border-[#2563EB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155EEF]/30 transition-colors"
             >
-              <span className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-slate-400">
-                <Play className="w-3 h-3 fill-slate-700" />
+              <span className="flex items-center justify-center w-7 h-7 rounded-full border-2 border-[#2563EB]">
+                <Play className="w-3 h-3 fill-[#155EEF] text-[#155EEF]" />
               </span>
               Watch Demo
             </button>
@@ -181,7 +187,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {TRUST_AVATARS.map((initials) => (
                 <div
                   key={initials}
-                  className="w-8 h-8 rounded-full bg-indigo-100 border-2 border-white text-indigo-700 text-[10px] font-bold flex items-center justify-center"
+                  className="w-8 h-8 rounded-full bg-[#DBEAFE] border-2 border-white text-[#1D4ED8] text-[10px] font-bold flex items-center justify-center"
                 >
                   {initials}
                 </div>
@@ -226,15 +232,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-100 bg-slate-50">
 
                   <div className="flex items-center gap-2">
-                    <div className="w-5 h-5 rounded-md bg-indigo-600 flex items-center justify-center">
+                    <div className="w-5 h-5 rounded-md bg-[#155EEF] flex items-center justify-center">
                       <BarChart3 className="w-3 h-3 text-white" />
                     </div>
-                    <span className="text-xs font-bold text-slate-900">
+                    <span className="text-xs font-bold text-[#080F24]">
                       InvoiceIndex
                     </span>
                   </div>
 
-                  <div className="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[10px] font-bold flex items-center justify-center">
                     MM
                   </div>
 
@@ -250,10 +256,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <div
                         key={tab}
                         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] font-semibold cursor-default
-                          ${
-                            tab === 'overview'
-                              ? 'bg-indigo-50 text-indigo-700'
-                              : 'text-slate-500'
+                          ${tab === 'overview'
+                            ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                            : 'text-slate-500'
                           }`}
                       >
                         <Icon className="w-3 h-3 shrink-0" />
@@ -269,7 +274,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <div className="flex items-start justify-between mb-3">
 
                       <div>
-                        <h3 className="text-xs font-extrabold text-slate-900">
+                        <h3 className="text-xs font-extrabold text-[#080F24]">
                           Invoice Intelligence Dashboard
                         </h3>
                         <p className="text-[10px] text-slate-500 mt-0.5">
@@ -290,7 +295,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         <div className="text-[9px] font-semibold text-slate-400 mb-0.5">
                           Invoices Processed
                         </div>
-                        <div className="text-base font-extrabold text-slate-900">
+                        <div className="text-base font-extrabold text-[#080F24]">
                           1,248
                         </div>
                       </div>
@@ -299,16 +304,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         <div className="text-[9px] font-semibold text-emerald-600 mb-0.5">
                           Total Amount
                         </div>
-                        <div className="text-base font-extrabold text-slate-900">
+                        <div className="text-base font-extrabold text-[#080F24]">
                           $482,750
                         </div>
                       </div>
 
-                      <div className="bg-indigo-50 rounded-lg p-2.5 border border-indigo-100">
-                        <div className="text-[9px] font-semibold text-indigo-600 mb-0.5">
+                      <div className="bg-[#EFF6FF] rounded-lg p-2.5 border border-[#D6E4FF]">
+                        <div className="text-[9px] font-semibold text-[#155EEF] mb-0.5">
                           Accuracy
                         </div>
-                        <div className="text-base font-extrabold text-slate-900">
+                        <div className="text-base font-extrabold text-[#080F24]">
                           98.7%
                         </div>
                       </div>
@@ -324,7 +329,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         Search across all invoices… (e.g. "AWS subscription" or "tax amount")
                       </span>
 
-                      <span className="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[9px] font-bold shrink-0">
+                      <span className="px-2 py-0.5 rounded-md bg-[#155EEF] text-white text-[9px] font-bold shrink-0">
                         Search
                       </span>
 
@@ -334,10 +339,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <div>
 
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-bold text-slate-900">
+                        <span className="text-[10px] font-bold text-[#080F24]">
                           Recent Invoices
                         </span>
-                        <span className="text-[9px] text-indigo-600 font-semibold cursor-default">
+                        <span className="text-[9px] text-[#155EEF] font-semibold cursor-default">
                           View all →
                         </span>
                       </div>
@@ -385,11 +390,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                                   {row.id}
                                 </td>
 
-                                <td className="px-2.5 py-1.5 text-slate-600 truncate max-w-[80px]">
+                                <td className="px-2.5 py-1.5 text-[#52617A] truncate max-w-[80px]">
                                   {row.vendor}
                                 </td>
 
-                                <td className="px-2.5 py-1.5 text-right font-bold text-slate-900">
+                                <td className="px-2.5 py-1.5 text-right font-bold text-[#080F24]">
                                   {row.amount}
                                 </td>
 
@@ -459,12 +464,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           ].map(({ icon: Icon, title, sub }) => (
             <div key={title} className="flex items-center gap-3">
 
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center shrink-0">
-                <Icon className="w-4 h-4 text-indigo-600" />
+              <div className="w-9 h-9 rounded-xl bg-[#EFF6FF] border border-[#D6E4FF] flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4 text-[#155EEF]" />
               </div>
 
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-[#080F24]">
                   {title}
                 </div>
                 <div className="text-[10px] text-slate-500">

@@ -20,11 +20,10 @@ export const InvoiceIndexLogo: React.FC<InvoiceIndexLogoProps> = ({
         className="w-full h-full drop-shadow-sm hover:scale-105 transition-transform duration-200"
       >
         <defs>
-          {/* Main vibrant gradient badge */}
+          {/* Flat electric-blue brand badge */}
           <linearGradient id="ii_badge_grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#4F46E5" />
-            <stop offset="0.5" stopColor="#6366F1" />
-            <stop offset="1" stopColor="#06B6D4" />
+            <stop stopColor="#155EEF" />
+            <stop offset="1" stopColor="#155EEF" />
           </linearGradient>
 
           {/* Front sheet surface with soft glass-like sheen */}
@@ -33,20 +32,19 @@ export const InvoiceIndexLogo: React.FC<InvoiceIndexLogoProps> = ({
             <stop offset="1" stopColor="#F1F5F9" stopOpacity="0.9" />
           </linearGradient>
 
-          {/* Precision lens gradient */}
+          {/* Precision lens accent */}
           <linearGradient id="ii_lens_rim" x1="17" y1="16" x2="31" y2="30" gradientUnits="userSpaceOnUse">
-            <stop stopColor="#4338CA" />
-            <stop offset="0.6" stopColor="#6366F1" />
-            <stop offset="1" stopColor="#06B6D4" />
+            <stop stopColor="#155EEF" />
+            <stop offset="1" stopColor="#155EEF" />
           </linearGradient>
 
           {/* Soft ambient shadow for depth */}
           <filter id="ii_glow" x="-2" y="-2" width="40" height="40" filterUnits="userSpaceOnUse">
-            <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#4F46E5" floodOpacity="0.3" />
+            <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#155EEF" floodOpacity="0.3" />
           </filter>
         </defs>
 
-        {/* Outer squircle base with vibrant modern gradient */}
+        {/* Outer squircle base in the InvoiceIndex blue identity */}
         <rect 
           x="1.5" 
           y="1.5" 
@@ -94,10 +92,10 @@ export const InvoiceIndexLogo: React.FC<InvoiceIndexLogoProps> = ({
         />
 
         {/* Document header banner & text lines */}
-        <rect x="12.5" y="11" width="10" height="2" rx="1" fill="#4F46E5" />
-        <rect x="12.5" y="14.5" width="7" height="1.5" rx="0.75" fill="#6366F1" fillOpacity="0.7" />
+        <rect x="12.5" y="11" width="10" height="2" rx="1" fill="#155EEF" />
+        <rect x="12.5" y="14.5" width="7" height="1.5" rx="0.75" fill="#2563EB" fillOpacity="0.7" />
         <rect x="12.5" y="17.5" width="8.5" height="1.5" rx="0.75" fill="#94A3B8" fillOpacity="0.6" />
-        <rect x="12.5" y="20.5" width="5" height="1.5" rx="0.75" fill="#10B981" />
+        <rect x="12.5" y="20.5" width="5" height="1.5" rx="0.75" fill="#155EEF" />
 
         {/* Layer 3: Precision Search / Index Lens */}
         <g className="filter drop-shadow-sm">
@@ -116,7 +114,7 @@ export const InvoiceIndexLogo: React.FC<InvoiceIndexLogoProps> = ({
             strokeLinecap="round" 
           />
           {/* Central AI focal spark */}
-          <circle cx="24" cy="23" r="1.5" fill="#4F46E5" />
+          <circle cx="24" cy="23" r="1.5" fill="#155EEF" />
         </g>
       </svg>
     </div>

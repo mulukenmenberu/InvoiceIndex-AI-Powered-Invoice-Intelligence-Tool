@@ -43,10 +43,10 @@ export const UseCases: React.FC = () => {
             <Building2 className="w-3.5 h-3.5 text-slate-800" />
             <span>Enterprise Impact</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#080F24] tracking-tight">
             Built for Every Financial Workflow
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#52617A] text-sm sm:text-base">
             From fast-growing startups to multinational enterprises managing thousands of monthly invoices.
           </p>
         </div>
@@ -66,16 +66,16 @@ export const UseCases: React.FC = () => {
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="text-right">
-                      <span className="text-base font-extrabold text-slate-900 block font-mono">{c.stat}</span>
+                      <span className="text-base font-extrabold text-[#080F24] block font-mono">{c.stat}</span>
                       <span className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">{c.statLabel}</span>
                     </div>
                   </div>
 
-                  <h3 className="text-base font-bold text-slate-900 mb-2">
+                  <h3 className="text-base font-bold text-[#080F24] mb-2">
                     {c.title}
                   </h3>
 
-                  <p className="text-sm text-slate-600 leading-relaxed">
+                  <p className="text-sm text-[#52617A] leading-relaxed">
                     {c.description}
                   </p>
                 </div>

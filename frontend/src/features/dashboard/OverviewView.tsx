@@ -45,7 +45,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     { label: 'Total Invoices', value: invoices.length.toLocaleString(), change: `${processed.length} processed`, icon: FileText, color: 'text-brand-600', bg: 'bg-brand-50' },
     { label: 'Total Value Indexed', value: totalValue.toLocaleString(undefined, { style: 'currency', currency: 'USD' }), change: 'From processed invoices', icon: DollarSign, color: 'text-emerald-600', bg: 'bg-emerald-50' },
     { label: 'Extraction Accuracy', value: `${averageConfidence.toFixed(1)}%`, change: 'Amazon Bedrock AI', icon: CheckCircle2, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { label: 'Uploaded Documents', value: invoices.length.toLocaleString(), change: 'Stored in private S3', icon: Search, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { label: 'Uploaded Documents', value: invoices.length.toLocaleString(), change: 'Stored in private S3', icon: Search, color: 'text-[#155EEF]', bg: 'bg-[#EFF6FF]' },
   ];
 
   const recentInvoices = invoices.slice(0, 5);
@@ -54,29 +54,29 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <div className="space-y-6">
       
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-brand-900 via-brand-800 to-indigo-950 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-brand-600/20 to-transparent pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl border border-white/90 bg-white/65 p-6 sm:p-8 text-[#080F24] shadow-[0_18px_50px_-24px_rgba(21,94,239,0.35)] backdrop-blur-xl before:absolute before:-inset-20 before:-z-10 before:bg-[radial-gradient(circle_at_18%_22%,rgba(96,165,250,0.24),transparent_28%),radial-gradient(circle_at_78%_72%,rgba(79,70,229,0.12),transparent_32%),linear-gradient(135deg,rgba(255,255,255,0.96),rgba(239,246,255,0.72))]">
+        <div className="absolute inset-0 pointer-events-none rounded-3xl border border-[#D6E4FF]/70" />
         <div className="relative z-10 max-w-xl">
-          <span className="text-xs font-bold text-brand-300 uppercase tracking-wider mb-2 block">
+          <span className="text-xs font-bold text-[#155EEF] uppercase tracking-wider mb-2 block">
             Workspace Intelligence
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#080F24]">
             Welcome to InvoiceIndex
           </h2>
-          <p className="mt-2 text-xs sm:text-sm text-brand-100/90 leading-relaxed">
+          <p className="mt-2 text-xs sm:text-sm text-[#52617A] leading-relaxed">
             Your document indexing pipeline is operating normally. Upload PDF or image invoices to trigger zero-template extraction and full-content search.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               onClick={onOpenUpload}
-              className="px-4 py-2 rounded-xl bg-white text-brand-900 text-xs font-bold shadow hover:bg-brand-50 transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-[#155EEF] text-white text-xs font-bold shadow-sm shadow-[#155EEF]/20 hover:bg-[#2563EB] transition-colors flex items-center gap-1.5"
             >
               <UploadCloud className="w-3.5 h-3.5" />
               <span>Upload New Invoice</span>
             </button>
             <button
               onClick={onNavigateSearch}
-              className="px-4 py-2 rounded-xl bg-brand-800/80 text-white text-xs font-semibold border border-brand-700/80 hover:bg-brand-700/80 transition-colors flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl bg-white/70 text-[#080F24] text-xs font-semibold border border-[#D6E4FF] hover:bg-[#EFF6FF] hover:border-[#2563EB] transition-colors flex items-center gap-1.5"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Query Line Items</span>

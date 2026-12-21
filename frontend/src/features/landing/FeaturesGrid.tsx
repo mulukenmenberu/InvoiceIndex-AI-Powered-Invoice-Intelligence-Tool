@@ -49,10 +49,10 @@ export const FeaturesGrid: React.FC = () => {
             <Layers className="w-3.5 h-3.5 text-slate-800" />
             <span>Built for Modern Finance</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#080F24] tracking-tight">
             Engineered for Precision &amp; Speed
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#52617A] text-sm sm:text-base">
             Everything your finance, auditing, and procurement teams need to eliminate manual data entry and find invoices instantly.
           </p>
         </div>
@@ -67,18 +67,18 @@ export const FeaturesGrid: React.FC = () => {
                 className={`relative rounded-3xl p-7 sm:p-8 bg-white border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 group ${feature.colSpan}`}
               >
                 <div className="flex items-center justify-between mb-6">
-                  <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm group-hover:bg-indigo-600 transition-colors duration-200">
+                  <div className="w-11 h-11 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm group-hover:bg-[#155EEF] transition-colors duration-200">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-600 bg-slate-50 px-3 py-1 rounded-full border border-slate-200/80">
+                  <span className="text-[11px] font-semibold text-[#52617A] bg-slate-50 px-3 py-1 rounded-full border border-slate-200/80">
                     {feature.tag}
                   </span>
                 </div>
 
-                <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-950 transition-colors">
+                <h3 className="text-lg font-bold text-[#080F24] group-hover:text-[#080F24] transition-colors">
                   {feature.title}
                 </h3>
-                <p className="mt-2 text-slate-600 text-sm leading-relaxed">
+                <p className="mt-2 text-[#52617A] text-sm leading-relaxed">
                   {feature.description}
                 </p>
               </div>

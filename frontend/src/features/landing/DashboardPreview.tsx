@@ -37,10 +37,10 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
             <Sparkles className="w-3.5 h-3.5 text-slate-800" />
             <span>Product Experience</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#080F24] tracking-tight">
             Designed for Financial Clarity
           </h2>
-          <p className="mt-3 text-slate-600 text-sm sm:text-base">
+          <p className="mt-3 text-[#52617A] text-sm sm:text-base">
             An intuitive dashboard built for rapid search, bulk invoice management, and instant drill-downs.
           </p>
         </div>
@@ -84,14 +84,14 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
               <div>
                 <div className="flex items-center gap-2.5 px-2 mb-6">
                   <InvoiceIndexLogo className="w-7 h-7" size={28} />
-                  <span className="font-extrabold text-sm text-slate-900">InvoiceIndex</span>
+                  <span className="font-extrabold text-sm text-[#080F24]">InvoiceIndex</span>
                 </div>
 
                 <div className="space-y-1">
                   <button 
                     onClick={() => setActiveTab('invoices')}
                     className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      activeTab === 'invoices' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+                      activeTab === 'invoices' ? 'bg-slate-900 text-white shadow-sm' : 'text-[#52617A] hover:bg-slate-50'
                     }`}
                   >
                     <FileText className="w-4 h-4" />
@@ -101,7 +101,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
                   <button 
                     onClick={() => setActiveTab('search')}
                     className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                      activeTab === 'search' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+                      activeTab === 'search' ? 'bg-slate-900 text-white shadow-sm' : 'text-[#52617A] hover:bg-slate-50'
                     }`}
                   >
                     <Search className="w-4 h-4" />
@@ -110,7 +110,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
 
                   <button 
                     onClick={onNavigateDashboard}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#52617A] hover:bg-slate-50"
                   >
                     <UploadCloud className="w-4 h-4" />
                     <span>Upload Invoice</span>
@@ -118,7 +118,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
 
                   <button 
                     onClick={onNavigateDashboard}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#52617A] hover:bg-slate-50"
                   >
                     <Settings className="w-4 h-4" />
                     <span>Settings</span>
@@ -140,19 +140,19 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
                 <div className="bg-white p-3.5 rounded-xl border border-slate-200">
                   <span className="text-[10px] font-semibold text-slate-400 uppercase">Processed Invoices</span>
-                  <div className="text-lg font-black text-slate-900 mt-0.5 font-mono">1,482</div>
+                  <div className="text-lg font-black text-[#080F24] mt-0.5 font-mono">1,482</div>
                 </div>
                 <div className="bg-white p-3.5 rounded-xl border border-slate-200">
                   <span className="text-[10px] font-semibold text-slate-400 uppercase">Indexed Amount</span>
-                  <div className="text-lg font-black text-slate-900 mt-0.5 font-mono">$384,290</div>
+                  <div className="text-lg font-black text-[#080F24] mt-0.5 font-mono">$384,290</div>
                 </div>
                 <div className="bg-white p-3.5 rounded-xl border border-slate-200">
                   <span className="text-[10px] font-semibold text-slate-400 uppercase">Search Speed</span>
-                  <div className="text-lg font-black text-slate-900 mt-0.5 font-mono">42ms</div>
+                  <div className="text-lg font-black text-[#080F24] mt-0.5 font-mono">42ms</div>
                 </div>
                 <div className="bg-white p-3.5 rounded-xl border border-slate-200">
                   <span className="text-[10px] font-semibold text-slate-400 uppercase">AI Accuracy</span>
-                  <div className="text-lg font-black text-slate-900 mt-0.5 font-mono">99.8%</div>
+                  <div className="text-lg font-black text-[#080F24] mt-0.5 font-mono">99.8%</div>
                 </div>
               </div>
 
@@ -163,7 +163,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
                     <span className="text-xs font-bold text-slate-800">Recent Invoice Documents</span>
                     <button 
                       onClick={onNavigateDashboard}
-                      className="text-[11px] font-semibold text-slate-700 hover:text-slate-900"
+                      className="text-[11px] font-semibold text-slate-700 hover:text-[#080F24]"
                     >
                       View All
                     </button>
@@ -189,7 +189,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
                           <td className="p-3 font-semibold text-slate-800">{row.vendor}</td>
                           <td className="p-3 font-mono text-slate-500">{row.num}</td>
                           <td className="p-3 text-slate-500">{row.date}</td>
-                          <td className="p-3 text-right font-mono font-bold text-slate-900">{row.amount}</td>
+                          <td className="p-3 text-right font-mono font-bold text-[#080F24]">{row.amount}</td>
                           <td className="p-3 text-center">
                             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-700">
                               <CheckCircle2 className="w-3 h-3 text-emerald-600" />
@@ -210,11 +210,11 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
                   </div>
                   <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-slate-900">Found in Dell Technologies (INV-990231)</span>
+                      <span className="font-bold text-[#080F24]">Found in Dell Technologies (INV-990231)</span>
                       <span className="font-mono font-bold text-slate-800">$7,200.00</span>
                     </div>
-                    <p className="text-[11px] text-slate-600 mt-1">
-                      Line item matched: <strong className="text-slate-900">Dell Precision 5680 Workstation i9 64GB</strong> (Qty: 2)
+                    <p className="text-[11px] text-[#52617A] mt-1">
+                      Line item matched: <strong className="text-[#080F24]">Dell Precision 5680 Workstation i9 64GB</strong> (Qty: 2)
                     </p>
                   </div>
                 </div>

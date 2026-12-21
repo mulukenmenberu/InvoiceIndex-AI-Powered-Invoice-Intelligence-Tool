@@ -57,13 +57,13 @@ export const RequestDemoSection: React.FC = () => {
               <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-800 flex items-center justify-center mx-auto mb-4 border border-slate-200">
                 <CheckCircle2 className="w-8 h-8 text-emerald-600" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-900">Demo Request Received!</h3>
-              <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+              <h3 className="text-2xl font-bold text-[#080F24]">Demo Request Received!</h3>
+              <p className="mt-2 text-sm text-[#52617A] max-w-md mx-auto">
                 Thank you for your interest in InvoiceIndex, <strong>{formData.name}</strong>. Our solutions team will reach out to <strong>{formData.email}</strong> within 24 hours.
               </p>
               <button
                 onClick={() => setSubmitted(false)}
-                className="mt-6 text-xs font-semibold text-slate-700 hover:text-slate-900 underline"
+                className="mt-6 text-xs font-semibold text-slate-700 hover:text-[#080F24] underline"
               >
                 Send another message
               </button>
@@ -76,10 +76,10 @@ export const RequestDemoSection: React.FC = () => {
                   <Sparkles className="w-3.5 h-3.5 text-slate-800" />
                   <span>Enterprise Pilot</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#080F24] tracking-tight">
                   Request a Personalized Demo
                 </h2>
-                <p className="mt-2 text-slate-600 text-xs sm:text-sm">
+                <p className="mt-2 text-[#52617A] text-xs sm:text-sm">
                   Set a password to create your live workspace now. Your account is saved and you can sign in again anytime from the login page.
                 </p>
               </div>
@@ -100,7 +100,7 @@ export const RequestDemoSection: React.FC = () => {
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         placeholder="Alex Morgan"
-                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
+                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                       />
                     </div>
                   </div>
@@ -118,7 +118,7 @@ export const RequestDemoSection: React.FC = () => {
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         placeholder="alex@company.com"
-                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
+                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                       />
                     </div>
                   </div>
@@ -139,7 +139,7 @@ export const RequestDemoSection: React.FC = () => {
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                         placeholder={isDemoAccount ? 'Any password works for the demo' : 'At least 8 characters'}
-                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
+                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                       />
                     </div>
                   </div>
@@ -150,7 +150,7 @@ export const RequestDemoSection: React.FC = () => {
                     <select
                       value={formData.volume}
                       onChange={(e) => setFormData({ ...formData, volume: e.target.value })}
-                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                     >
                       <option value="< 500">&lt; 500 invoices / month</option>
                       <option value="500-2,000">500 - 2,000 invoices / month</option>
@@ -172,7 +172,7 @@ export const RequestDemoSection: React.FC = () => {
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                       placeholder="Acme Financial"
-                      className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
+                      className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                     />
                   </div>
                 </div>
@@ -186,7 +186,7 @@ export const RequestDemoSection: React.FC = () => {
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                       placeholder="Tell us about your document formats or specific ERP integrations..."
-                      className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white resize-none"
+                      className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white resize-none"
                     />
                   </div>
                 </div>

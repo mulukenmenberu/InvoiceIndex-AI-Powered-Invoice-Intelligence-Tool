@@ -40,8 +40,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
             <div className="flex items-center gap-2.5">
               <InvoiceIndexLogo className="w-8 h-8" />
               <div>
-                <span className="font-extrabold text-sm text-slate-900 block leading-tight">InvoiceIndex</span>
-                <span className="text-[10px] text-slate-400 font-medium">AI Intelligence Console</span>
+                <span className="font-extrabold font-brand text-sm text-slate-900 block leading-tight">InvoiceIndex</span>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-[10px] text-slate-400 font-medium">AI Intelligence Console</span>
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#155EEF] border border-[#D6E4FF]">β</span>
+                </div>
               </div>
             </div>
             <button
@@ -56,7 +59,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
           {/* Quick Action: Upload Invoice */}
           <button
             onClick={() => setIsUploadOpen(true)}
-            className="w-full mb-6 py-2.5 px-4 rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 text-white text-xs font-bold shadow-md shadow-brand-500/25 hover:shadow-brand-500/40 hover:brightness-105 transition-all flex items-center justify-center gap-2 active:scale-95"
+            className="w-full mb-6 py-2.5 px-4 rounded-xl bg-[#155EEF] text-white text-xs font-bold shadow-md shadow-[#155EEF]/20 hover:shadow-[#155EEF]/30 hover:brightness-105 transition-all flex items-center justify-center gap-2 active:scale-95"
           >
             <UploadCloud className="w-4 h-4" />
             <span>Upload Invoice</span>
@@ -70,11 +73,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
                 onClick={() => setActiveTab(tab)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all ${
                   activeTab === tab
-                    ? 'bg-brand-50 text-brand-700 shadow-sm'
+                    ? 'bg-[#EFF6FF] text-[#1D4ED8] shadow-sm'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
-                <Icon className="w-4 h-4 text-brand-600" />
+                <Icon className="w-4 h-4 text-[#155EEF]" />
                 <span>{label}</span>
               </button>
             ))}
@@ -83,8 +86,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
 
         {/* Sidebar Footer */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
-          <div className="p-3 bg-brand-50/60 rounded-xl border border-brand-200/50">
-            <div className="flex items-center justify-between text-[11px] font-bold text-brand-900">
+          <div className="p-3 bg-[#EFF6FF]/60 rounded-xl border border-[#D6E4FF]/50">
+            <div className="flex items-center justify-between text-[11px] font-bold text-[#080F24]">
               <span>AWS Workspace</span>
               <span className="text-emerald-700">Connected</span>
             </div>
@@ -92,7 +95,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
 
           <button
             onClick={onBackToLanding}
-            className="w-full flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-brand-600 transition-colors"
+            className="w-full flex items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#155EEF] transition-colors"
           >
             <span>Back to Landing Page</span>
             <ExternalLink className="w-3 h-3" />
@@ -108,8 +111,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
             <h1 className="text-base font-extrabold text-slate-900 capitalize">
               {activeTab === 'overview' ? 'Overview' : activeTab === 'invoices' ? 'Invoice Management' : activeTab === 'taxes' ? 'Taxes & VAT' : activeTab === 'search' ? 'Content Search' : 'Workspace Settings'}
             </h1>
-            <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold">
-              Live Demo
+            <span className="text-[10px] bg-[#EFF6FF] text-[#155EEF] border border-[#D6E4FF] px-2 py-0.5 rounded-full font-bold">
+              Beta
             </span>
           </div>
 
@@ -118,7 +121,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
               <Bell className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-full bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-bold text-xs">
                 {demoInitial}
               </div>
               <div className="hidden sm:block text-left text-xs">
