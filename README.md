@@ -15,6 +15,15 @@ Serverless AI invoice processing on AWS: upload invoices, extract structured lin
 
 ---
 
+## AWS Agent Toolkit
+
+InvoiceIndex was built with **Kiro as the agentic development tool**, supported by **AWS Agent Toolkit** and the **AWS Amplify skill**. The skill helped guide the Amplify backend, AWS infrastructure, Lambda packaging, and deployment configuration.
+
+- [AWS Agent Toolkit and AWS Amplify proof](docs/hackathon/agent-toolkit-proof.md)
+- [Installed AWS skills screenshot](docs/hackathon/amplify-skill-installed.png)
+
+---
+
 ## Architecture Overview
 
 InvoiceIndex connects a modern React web frontend to an event-driven AWS serverless backend. Uploaded invoices are processed through multi-modal AI models on Amazon Bedrock without complex queuing overhead or third-party auth lock-in.
