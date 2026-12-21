@@ -13,6 +13,8 @@ Serverless AI invoice processing on AWS: upload invoices, extract structured lin
 
 </div>
 
+> **AWS Amplify Hackathon Submission** — InvoiceIndex is built for the **Amplify Your Ideas** builder competition. Submission category tag: **`#workplace-efficiency`**.
+
 ---
 
 ## AWS Agent Toolkit
