@@ -7,11 +7,18 @@ import { UseCasesView } from './features/dashboard/UseCasesView';
 import { InvoiceIndexLogo } from './components/common/InvoiceIndexLogo';
 import { BrandText } from './components/common/BrandText';
 import { Footer } from './components/layout/Footer';
+import { SubmissionEvidenceView } from './features/landing/SubmissionEvidenceView';
 
 export function App() {
   const [path, setPath] = useState(window.location.pathname);
 
   useEffect(() => {
+    if (window.location.pathname === '/submission-evidence') {
+      document.title = 'InvoiceIndex Submission Evidence | AWS Amplify';
+      const meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute('content', 'Public InvoiceIndex submission evidence including AWS architecture, repository, deployment, Agent Toolkit proof, and cost controls.');
+    }
+
     if (window.location.pathname === '/use-cases') {
       window.history.replaceState({}, '', '/invoiceindex-invoice-intelligency-tool-use-cases');
     }
@@ -70,6 +77,7 @@ export function App() {
   const requiresSession = path === '/dashboard' || path.startsWith('/dashboard/');
   const isAuthPage = path === '/login' || path === '/demo';
   const isPublicUseCases = path === '/invoiceindex-invoice-intelligency-tool-use-cases';
+  const isSubmissionEvidence = path === '/submission-evidence';
 
   // Only redirect to dashboard when the user explicitly hits a login/demo page
   // while already authenticated. The landing page (/) is always accessible —
@@ -82,7 +90,18 @@ export function App() {
 
   return (
     <div className="min-h-screen text-slate-900 bg-white selection:bg-brand-200 selection:text-brand-900">
-      {isPublicUseCases ? (
+      {isSubmissionEvidence ? (
+        <div className="min-h-screen bg-slate-50">
+          <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+              <button onClick={() => navigate('/')} className="flex items-center gap-2.5"><InvoiceIndexLogo className="w-8 h-8" /><BrandText size="small" /></button>
+              <button onClick={() => navigate('/')} className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Back to Landing</button>
+            </div>
+          </header>
+          <main className="px-4 sm:px-6 py-8 sm:py-12"><SubmissionEvidenceView /></main>
+          <Footer />
+        </div>
+      ) : isPublicUseCases ? (
         <div className="min-h-screen bg-slate-50">
           <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
