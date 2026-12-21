@@ -13,7 +13,7 @@ import { SearchConsoleView } from '../search/SearchConsoleView';
 import { SettingsView } from './SettingsView';
 import { UploadModal } from '../invoices/UploadModal';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
-import { api } from '../../services/api';
+import { api, UploadQuota } from '../../services/api';
 import { NAV_ITEMS } from './navItems';
 
 interface DashboardLayoutProps {
@@ -42,6 +42,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
   }, []);
 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [uploadQuota, setUploadQuota] = useState<UploadQuota | null>(null);
+
+  useEffect(() => {
+    api.getUploadQuota().then(setUploadQuota).catch(() => setUploadQuota(null));
+  }, [isUploadOpen, activeTab]);
   const demoName = sessionStorage.getItem('invoiceindex_demo_name') || 'Demo User';
   const demoCompany = sessionStorage.getItem('invoiceindex_demo_company') || 'Personal Workspace';
   const demoInitial = demoName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
@@ -111,11 +116,20 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
 
         {/* Sidebar Footer */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
-          <div className="p-3 bg-[#EFF6FF]/60 rounded-xl border border-[#D6E4FF]/50">
+          <div className="p-3 bg-[#EFF6FF]/60 rounded-xl border border-[#D6E4FF]/50 space-y-2">
             <div className="flex items-center justify-between text-[11px] font-bold text-[#080F24]">
               <span>AWS Workspace</span>
               <span className="text-emerald-700">Connected</span>
             </div>
+            <div className="flex items-center justify-between text-[10px] text-slate-500">
+              <span>Daily uploads</span>
+              <span className="font-extrabold text-[#155EEF]">{uploadQuota ? `${uploadQuota.used} of ${uploadQuota.limit} used` : '— of 3 used'}</span>
+            </div>
+            {uploadQuota && (
+              <div className="h-1.5 rounded-full bg-white border border-[#D6E4FF] overflow-hidden">
+                <div className="h-full rounded-full bg-[#155EEF] transition-all duration-500" style={{ width: `${Math.min((uploadQuota.used / uploadQuota.limit) * 100, 100)}%` }} />
+              </div>
+            )}
           </div>
 
           <button
