@@ -3,6 +3,7 @@
 from typing import Any
 
 from boto3.dynamodb.conditions import Key
+from datetime import UTC, datetime
 from botocore.exceptions import ClientError
 
 from src.core.config import get_settings
@@ -27,6 +28,53 @@ class UserRepository:
             logger.info(f"Saved user {user.user_id} ({user.email})")
         except ClientError as e:
             logger.error(f"Failed to save user {user.user_id}: {e}")
+            raise
+
+    def get_daily_upload_quota(self, user_id: str) -> dict[str, int | str]:
+        """Read the user's UTC-daily upload reservation count."""
+        date_key = datetime.now(UTC).strftime("%Y-%m-%d")
+        try:
+            response = self.table.get_item(Key={"pk": f"USER#{user_id}", "sk": f"UPLOAD_QUOTA#{date_key}"})
+            item = response.get("Item") or {}
+            return {"date": date_key, "used": int(item.get("upload_count", 0)), "limit": 3}
+        except ClientError:
+            raise
+
+    def reserve_daily_upload(self, user_id: str) -> dict[str, int | str]:
+        """Atomically reserve one of the user's three daily upload slots."""
+        date_key = datetime.now(UTC).strftime("%Y-%m-%d")
+        key = {"pk": f"USER#{user_id}", "sk": f"UPLOAD_QUOTA#{date_key}"}
+        try:
+            response = self.table.update_item(
+                Key=key,
+                UpdateExpression="SET upload_count = if_not_exists(upload_count, :zero) + :one, quota_date = :date",
+                ConditionExpression="attribute_not_exists(upload_count) OR upload_count < :limit",
+                ExpressionAttributeValues={":zero": 0, ":one": 1, ":limit": 3, ":date": date_key},
+                ReturnValues="ALL_NEW",
+            )
+            used = int(response["Attributes"].get("upload_count", 0))
+            return {"date": date_key, "used": used, "limit": 3, "allowed": True}
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                return {"date": date_key, "used": 3, "limit": 3, "allowed": False}
+            raise
+
+    def release_daily_upload(self, user_id: str) -> dict[str, int | str]:
+        """Release a reserved slot after cancellation or processing failure."""
+        date_key = datetime.now(UTC).strftime("%Y-%m-%d")
+        try:
+            response = self.table.update_item(
+                Key={"pk": f"USER#{user_id}", "sk": f"UPLOAD_QUOTA#{date_key}"},
+                UpdateExpression="SET upload_count = if_not_exists(upload_count, :zero) - :one",
+                ConditionExpression="attribute_exists(upload_count) AND upload_count > :zero",
+                ExpressionAttributeValues={":zero": 0, ":one": 1},
+                ReturnValues="ALL_NEW",
+            )
+            used = max(int(response["Attributes"].get("upload_count", 0)), 0)
+            return {"date": date_key, "used": used, "limit": 3}
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                return {"date": date_key, "used": 0, "limit": 3}
             raise
 
     def get_by_id(self, user_id: str) -> User | None:

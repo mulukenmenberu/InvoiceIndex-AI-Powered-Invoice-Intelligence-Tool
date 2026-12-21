@@ -182,6 +182,8 @@ addRoute('auth/signup',           'POST',   authFunction);
 addRoute('auth/me',               'GET',    authFunction);
 addRoute('auth/password', 'PUT', authFunction);
 addRoute('invoices/upload',       'POST',   uploadFunction);
+addRoute('invoices/upload/cancel', 'POST', uploadFunction);
+addRoute('invoices/quota', 'GET', uploadFunction);
 addRoute('invoices/search',       'GET',    searchFunction);
 addRoute('invoices',              'GET',    searchFunction);
 addRoute('invoices/{invoiceId}',  'GET',    getFunction);

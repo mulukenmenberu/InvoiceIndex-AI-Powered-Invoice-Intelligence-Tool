@@ -11,7 +11,7 @@ from src.functions.search_invoices.handler import handler as search_handler
 from src.functions.upload_invoice.handler import handler as upload_handler
 from src.models.invoice import Invoice
 from src.schemas.auth import TokenResponse
-from src.schemas.invoice import InvoiceResponse, InvoiceUploadResponse
+from src.schemas.invoice import InvoiceResponse, InvoiceUploadResponse, UploadQuotaResponse
 from src.utils.security import create_access_token
 
 
@@ -63,6 +63,7 @@ def test_upload_invoice_handler_authenticated(monkeypatch) -> None:
         upload_url="https://s3.amazonaws.com/test-bucket/raw/user-456/inv-123.pdf?signature=xyz",
         s3_key="raw/user-456/inv-123.pdf",
         expires_in_seconds=900,
+        quota=UploadQuotaResponse(date="2026-12-21", used=1, limit=3),
     )
     monkeypatch.setattr("src.functions.upload_invoice.handler.invoice_service", mock_service)
 

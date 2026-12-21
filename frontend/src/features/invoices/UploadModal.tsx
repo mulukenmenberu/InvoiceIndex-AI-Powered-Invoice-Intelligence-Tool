@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UploadCloud, X, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
-import { api } from '../../services/api';
+import { api, UploadQuota } from '../../services/api';
 
 interface UploadModalProps {
   onClose: () => void;
@@ -11,6 +11,11 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
+  const [quota, setQuota] = useState<UploadQuota | null>(null);
+
+  useEffect(() => {
+    api.getUploadQuota().then(setQuota).catch(() => setQuota(null));
+  }, []);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -54,10 +59,18 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
       return;
     }
 
+    let uploadId = '';
+    let s3UploadCompleted = false;
     try {
+      if (quota && quota.used >= quota.limit) {
+        throw new Error('Daily upload limit reached. You can upload up to 3 invoices per day.');
+      }
       setStatus('uploading');
       const upload = await api.initiateUpload(file);
+      uploadId = upload.invoice_id;
+      setQuota(upload.quota);
       await api.uploadToS3(upload.upload_url, file);
+      s3UploadCompleted = true;
       setStatus('processing');
 
       for (let attempt = 0; attempt < 30; attempt += 1) {
@@ -74,6 +87,14 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
 
       throw new Error('Processing is still in progress. The invoice will remain available under Invoices.');
     } catch (uploadError) {
+      if (uploadId && !s3UploadCompleted) {
+        try {
+          const cancellation = await api.cancelUpload(uploadId);
+          setQuota(cancellation.quota);
+        } catch {
+          // Keep the original upload error when cancellation is unavailable.
+        }
+      }
       setStatus('error');
       setError(uploadError instanceof Error ? uploadError.message : 'Upload failed');
     }
@@ -94,9 +115,18 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
         <h3 className="text-lg font-extrabold text-slate-900 mb-1">
           Upload Invoice Document
         </h3>
-        <p className="text-xs text-slate-500 mb-6">
+        <p className="text-xs text-slate-500 mb-3">
           Supported formats: PDF, PNG, JPG — max 1 MB. Encrypted directly to AWS S3.
         </p>
+        {quota && (
+          <div className="mb-5 rounded-xl border border-[#D6E4FF] bg-[#EFF6FF] px-3 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#155EEF]">Daily upload allowance</p>
+              <p className="text-xs text-slate-600 mt-0.5">Successful uploads reset at 00:00 UTC.</p>
+            </div>
+            <span className="text-xs font-extrabold text-[#080F24] shrink-0">{quota.used}/{quota.limit} used</span>
+          </div>
+        )}
 
         {status === 'idle' && (
           <div

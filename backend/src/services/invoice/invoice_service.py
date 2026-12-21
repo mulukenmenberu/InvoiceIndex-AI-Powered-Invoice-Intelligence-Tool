@@ -7,9 +7,11 @@ from datetime import UTC, datetime
 from src.core.logging import logger
 from src.models.invoice import Invoice
 from src.repositories.invoice_repo import InvoiceRepository
+from src.repositories.user_repo import UserRepository
 from src.schemas.invoice import (
     InvoiceResponse,
     InvoiceUploadResponse,
+    UploadQuotaResponse,
     LineItemSchema,
     TaxBreakdownSchema,
 )
@@ -25,10 +27,12 @@ class InvoiceService:
         s3_service: S3Service | None = None,
         invoice_repo: InvoiceRepository | None = None,
         bedrock_service: BedrockExtractionService | None = None,
+        user_repo: UserRepository | None = None,
     ) -> None:
         self.s3_service = s3_service or S3Service()
         self.invoice_repo = invoice_repo or InvoiceRepository()
         self.bedrock_service = bedrock_service or BedrockExtractionService()
+        self.user_repo = user_repo or UserRepository()
 
     def initiate_upload(
         self,
@@ -68,15 +72,23 @@ class InvoiceService:
             allowed = ", ".join(sorted(allowed_ext_map[normalized_content_type]))
             raise ValueError(f"File extension '{ext}' does not match content type '{normalized_content_type}'. Expected: {allowed}")
 
+        quota = self.user_repo.reserve_daily_upload(user_id)
+        if quota.get("allowed") is False:
+            raise ValueError("Daily upload limit reached. You can upload up to 3 invoices per day.")
+
         invoice_id = str(uuid.uuid4())
         s3_key = f"raw/{user_id}/{invoice_id}{ext}"
 
         # 1. Generate presigned upload URL first:
         # If generation fails, no database record is created.
-        upload_url = self.s3_service.generate_presigned_upload_url(
-            s3_key=s3_key,
-            content_type=normalized_content_type,
-        )
+        try:
+            upload_url = self.s3_service.generate_presigned_upload_url(
+                s3_key=s3_key,
+                content_type=normalized_content_type,
+            )
+        except Exception:
+            self.user_repo.release_daily_upload(user_id)
+            raise
 
         # 2. Persist initial pending invoice record
         invoice = Invoice(
@@ -86,6 +98,7 @@ class InvoiceService:
             file_name=base_name,
             content_type=normalized_content_type,
             status="UPLOADED",
+            quota_reserved=True,
         )
         try:
             self.invoice_repo.save(invoice)
@@ -95,13 +108,20 @@ class InvoiceService:
                 self.invoice_repo.delete(user_id, invoice_id)
             except Exception:
                 pass
+            self.user_repo.release_daily_upload(user_id)
             raise
 
+        quota = self.user_repo.get_daily_upload_quota(user_id)
         return InvoiceUploadResponse(
             invoice_id=invoice_id,
             upload_url=upload_url,
             s3_key=s3_key,
             expires_in_seconds=self.s3_service.settings.presigned_url_expiration_seconds,
+            quota=UploadQuotaResponse(
+                date=str(quota["date"]),
+                used=int(quota["used"]),
+                limit=int(quota["limit"]),
+            ),
         )
 
     def process_s3_document(self, s3_key: str, force_reprocess: bool = False) -> Invoice:
@@ -193,8 +213,26 @@ class InvoiceService:
             invoice.status = "FAILED"
             invoice.error_message = sanitized_err
             invoice.updated_at = datetime.now(UTC).isoformat()
+            if invoice.quota_reserved:
+                invoice.quota_reserved = False
+                self.user_repo.release_daily_upload(invoice.user_id)
             self.invoice_repo.save(invoice)
             raise
+
+    def cancel_upload(self, user_id: str, invoice_id: str) -> bool:
+        """Release quota and delete an invoice that was never uploaded successfully."""
+        invoice = self.invoice_repo.get_by_id(user_id, invoice_id)
+        if not invoice:
+            return False
+        if invoice.quota_reserved:
+            invoice.quota_reserved = False
+            self.user_repo.release_daily_upload(user_id)
+        self.invoice_repo.delete(user_id, invoice_id)
+        try:
+            self.s3_service.delete_document(invoice.s3_key)
+        except Exception:
+            logger.warning("Could not delete cancelled pending S3 object")
+        return True
 
     def get_invoice_details(self, user_id: str, invoice_id: str) -> InvoiceResponse | None:
         """Fetch invoice and append a time-limited presigned GET URL for viewing."""

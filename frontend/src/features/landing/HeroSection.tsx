@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Play,
@@ -9,6 +9,9 @@ import {
   ShieldCheck,
   Cloud,
   Scale,
+  UploadCloud,
+  CheckCircle2,
+  Loader2,
 } from 'lucide-react';
 import { NAV_ITEMS } from '../dashboard/navItems';
 
@@ -19,10 +22,29 @@ interface HeroSectionProps {
 
 const TRUST_AVATARS = ['MM', 'SL', 'JK', 'AR'];
 
+const PREVIEW_PATHS = [
+  '/dashboard',
+  '/dashboard/invoices',
+  '/dashboard/invoices',
+];
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenDemo,
   onNavigateDashboard,
 }) => {
+  const [previewStage, setPreviewStage] = useState(0);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+    const timer = window.setInterval(() => {
+      setPreviewStage((stage) => (stage + 1) % PREVIEW_PATHS.length);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const previewTab = 'overview';
+
   return (
     <section className="relative min-h-screen flex flex-col overflow-hidden bg-[#eef0fb]">
 
@@ -256,8 +278,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <div
                         key={tab}
                         className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] font-semibold cursor-default
-                          ${tab === 'overview'
-                            ? 'bg-[#EFF6FF] text-[#1D4ED8]'
+                          ${tab === previewTab
+                            ? 'bg-[#EFF6FF] text-[#1D4ED8] transition-colors duration-500'
+
                             : 'text-slate-500'
                           }`}
                       >
@@ -269,7 +292,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   </div>
 
                   {/* Main panel */}
-                  <div className="flex-1 p-4 min-w-0">
+                  <div className="relative flex-1 p-4 min-w-0 overflow-hidden">
 
                     <div className="flex items-start justify-between mb-3">
 
@@ -416,6 +439,53 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         </table>
 
                       </div>
+                    </div>
+
+                    {previewStage === 1 && (
+                      <div className="preview-stage-enter absolute right-3 top-10 w-[220px] rounded-xl border border-slate-200 bg-white/95 p-2.5 shadow-[0_16px_40px_-18px_rgba(21,94,239,0.45)] backdrop-blur-xl">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-1.5"><div className="w-6 h-6 rounded-lg bg-[#EFF6FF] text-[#155EEF] border border-[#D6E4FF] flex items-center justify-center"><UploadCloud className="w-3 h-3" /></div><p className="text-[9px] font-bold text-[#080F24]">Invoice uploaded</p></div>
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                        </div>
+                        <div className="rounded-lg border border-slate-200 bg-white p-2">
+                          <div className="h-1.5 w-16 rounded bg-[#080F24]" />
+                          <div className="mt-2 flex justify-between"><div className="space-y-1"><div className="h-1 w-12 rounded bg-slate-200" /><div className="h-1 w-16 rounded bg-slate-100" /></div><div className="h-5 w-8 rounded bg-[#EFF6FF] border border-[#D6E4FF]" /></div>
+                          <div className="mt-2 grid grid-cols-3 gap-1"><div className="h-1 rounded bg-slate-200" /><div className="h-1 rounded bg-slate-200" /><div className="h-1 rounded bg-slate-200" /></div>
+                          <div className="mt-2 space-y-1"><div className="h-1.5 w-full rounded bg-slate-100" /><div className="h-1.5 w-[88%] rounded bg-slate-100" /><div className="h-1.5 w-[72%] rounded bg-slate-100" /></div>
+                        </div>
+                        <div className="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div className="preview-progress h-full rounded-full bg-[#155EEF]" /></div>
+                      </div>
+                    )}
+
+                    {previewStage === 2 && (
+                      <div className="preview-stage-enter absolute right-3 top-8 w-[250px] rounded-xl border border-[#D6E4FF] bg-white/95 p-2.5 shadow-[0_16px_40px_-18px_rgba(21,94,239,0.45)] backdrop-blur-xl">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-1.5"><Loader2 className="w-3.5 h-3.5 text-[#155EEF] animate-spin" /><p className="text-[9px] font-bold text-[#080F24]">Scanning &amp; extracting</p></div>
+                          <span className="text-[8px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-1.5 py-0.5">AI</span>
+                        </div>
+                        <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-white p-2 preview-invoice">
+                          <div className="preview-invoice-scanline absolute left-0 right-0 z-10 h-[2px] bg-[#155EEF] shadow-[0_0_8px_rgba(21,94,239,0.7)]" />
+                          <div className="flex items-start justify-between">
+                            <div><div className="h-1.5 w-14 rounded bg-[#080F24]" /><div className="mt-1 h-1 w-9 rounded bg-slate-200" /></div>
+                            <div className="text-right"><div className="h-1 w-8 rounded bg-slate-300 ml-auto" /><div className="mt-1 h-1 w-12 rounded bg-slate-100 ml-auto" /></div>
+                          </div>
+                          <div className="mt-2 grid grid-cols-2 gap-1.5">
+                            <div className="preview-extracted rounded border border-[#93C5FD] bg-[#EFF6FF] px-1.5 py-1"><span className="block text-[7px] text-slate-400">Vendor</span><span className="block text-[8px] font-bold text-[#080F24]">Amazon AWS</span></div>
+                            <div className="preview-extracted rounded border border-[#93C5FD] bg-[#EFF6FF] px-1.5 py-1"><span className="block text-[7px] text-slate-400">Invoice</span><span className="block text-[8px] font-bold text-[#080F24]">#1048</span></div>
+                          </div>
+                          <div className="mt-2 space-y-1">
+                            <div className="grid grid-cols-[1fr_28px_38px] gap-1 text-[7px]"><span className="text-slate-400">EC2 Compute</span><span className="text-slate-400 text-right">2</span><span className="preview-extracted rounded bg-[#EFF6FF] text-[#080F24] text-right px-1">$8,500</span></div>
+                            <div className="grid grid-cols-[1fr_28px_38px] gap-1 text-[7px]"><span className="text-slate-400">S3 Storage</span><span className="text-slate-400 text-right">1</span><span className="preview-extracted rounded bg-[#EFF6FF] text-[#080F24] text-right px-1">$2,000</span></div>
+                            <div className="grid grid-cols-[1fr_28px_38px] gap-1 text-[7px]"><span className="text-slate-400">VAT 20%</span><span className="text-slate-400 text-right">—</span><span className="preview-extracted rounded bg-[#EFF6FF] text-[#080F24] text-right px-1">$2,100</span></div>
+                          </div>
+                          <div className="mt-2 flex justify-end"><span className="preview-extracted rounded border border-[#93C5FD] bg-[#EFF6FF] px-2 py-1 text-[8px] font-bold text-[#080F24]">Total $12,600</span></div>
+                        </div>
+                      </div>
+                    )}
+
+
+                    <div className="absolute left-1/2 -bottom-1 -translate-x-1/2 flex items-center gap-1">
+                      {PREVIEW_PATHS.map((_, index) => <span key={index} className={`h-1 rounded-full transition-all duration-500 ${previewStage === index ? 'w-4 bg-[#155EEF]' : 'w-1 bg-slate-300'}`} />)}
                     </div>
 
                   </div>

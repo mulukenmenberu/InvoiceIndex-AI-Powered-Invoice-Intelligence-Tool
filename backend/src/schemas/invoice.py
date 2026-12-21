@@ -125,6 +125,14 @@ class InvoiceUploadRequest(BaseModel):
         return self
 
 
+class UploadQuotaResponse(BaseModel):
+    """Current UTC-daily upload quota for a user."""
+
+    date: str
+    used: int = Field(ge=0)
+    limit: int = 3
+
+
 class InvoiceUploadResponse(BaseModel):
     """Presigned S3 upload URL response."""
 
@@ -132,6 +140,7 @@ class InvoiceUploadResponse(BaseModel):
     upload_url: str
     s3_key: str
     expires_in_seconds: int
+    quota: UploadQuotaResponse
 
 
 class InvoiceResponse(BaseModel):
