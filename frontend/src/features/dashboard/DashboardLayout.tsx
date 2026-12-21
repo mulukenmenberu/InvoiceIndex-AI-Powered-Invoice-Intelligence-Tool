@@ -5,6 +5,9 @@ import {
   Bell, 
   ExternalLink,
   LogOut,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import { OverviewView } from './OverviewView';
 import { InvoiceListView } from '../invoices/InvoiceListView';
@@ -15,6 +18,7 @@ import { UploadModal } from '../invoices/UploadModal';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
 import { BrandText } from '../../components/common/BrandText';
 import { api, UploadQuota } from '../../services/api';
+import { uploadQueue, UploadNotification } from '../../services/uploadQueue';
 import { NAV_ITEMS } from './navItems';
 
 interface DashboardLayoutProps {
@@ -44,6 +48,18 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
 
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [uploadQuota, setUploadQuota] = useState<UploadQuota | null>(null);
+  const [notifications, setNotifications] = useState<UploadNotification[]>([]);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+
+  useEffect(() => {
+    uploadQueue.initialize();
+    const unsubscribe = uploadQueue.subscribe((state) => {
+      setNotifications(state.notifications);
+    });
+    return unsubscribe;
+  }, []);
+
+  const unreadCount = notifications.filter((notification) => !notification.read).length;
 
   useEffect(() => {
     api.getUploadQuota().then(setUploadQuota).catch(() => setUploadQuota(null));
@@ -157,9 +173,56 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
           </div>
 
           <div className="flex items-center gap-3">
-            <button className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors" aria-label="Notifications">
-              <Bell className="w-4 h-4" />
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setNotificationOpen((open) => !open);
+                  uploadQueue.markNotificationsRead();
+                }}
+                className="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+                aria-label="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 min-w-4 h-4 px-1 rounded-full bg-[#155EEF] text-white text-[9px] font-bold flex items-center justify-center border-2 border-white">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {notificationOpen && (
+                <div className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white shadow-xl z-50 overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-extrabold text-slate-900">Notifications</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">Upload and processing updates</p>
+                    </div>
+                    {notifications.length > 0 && (
+                      <button onClick={() => uploadQueue.clearNotifications()} className="text-[10px] font-bold text-slate-400 hover:text-rose-600">Clear</button>
+                    )}
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center">
+                        <Bell className="w-5 h-5 text-slate-300 mx-auto mb-2" />
+                        <p className="text-xs text-slate-400">No notifications yet</p>
+                      </div>
+                    ) : notifications.map((notification) => (
+                      <div key={notification.id} className="px-4 py-3 border-b border-slate-50 last:border-b-0 flex items-start gap-2.5">
+                        <div className={`mt-0.5 w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${notification.kind === 'success' ? 'bg-emerald-50 text-emerald-600' : notification.kind === 'error' ? 'bg-rose-50 text-rose-600' : 'bg-[#EFF6FF] text-[#155EEF]'}`}>
+                          {notification.kind === 'success' ? <CheckCircle2 className="w-4 h-4" /> : notification.kind === 'error' ? <AlertCircle className="w-4 h-4" /> : <Loader2 className="w-4 h-4" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-800">{notification.title}</p>
+                          <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{notification.message}</p>
+                          <p className="text-[9px] text-slate-400 mt-1">{new Date(notification.createdAt).toLocaleString()}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
               <div className="w-8 h-8 rounded-full bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-bold text-xs">
                 {demoInitial}

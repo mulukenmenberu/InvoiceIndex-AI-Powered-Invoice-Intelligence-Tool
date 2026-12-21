@@ -25,6 +25,8 @@ export function hasValidSession(): boolean {
 
 const isLocalDemoSession = () => localStorage.getItem(TOKEN_KEY) === LOCAL_DEMO_TOKEN;
 
+let localDemoQuotaUsed = 0;
+
 let localDemoInvoices: InvoiceResponse[] = [
   {
     invoice_id: 'demo-inv-aws',
@@ -239,12 +241,16 @@ export const api = {
   },
 
   getUploadQuota: () => {
-    if (isLocalDemoSession()) return Promise.resolve({ date: new Date().toISOString().slice(0, 10), used: 0, limit: 3 });
+    if (isLocalDemoSession()) return Promise.resolve({ date: new Date().toISOString().slice(0, 10), used: localDemoQuotaUsed, limit: 3 });
     return request<UploadQuota>('/invoices/quota');
   },
 
   cancelUpload: (invoiceId: string) => {
-    if (isLocalDemoSession()) return Promise.resolve({ cancelled: true, quota: { date: new Date().toISOString().slice(0, 10), used: 0, limit: 3 } });
+    if (isLocalDemoSession()) {
+      localDemoQuotaUsed = Math.max(localDemoQuotaUsed - 1, 0);
+      localDemoInvoices = localDemoInvoices.filter((invoice) => invoice.invoice_id !== invoiceId);
+      return Promise.resolve({ cancelled: true, quota: { date: new Date().toISOString().slice(0, 10), used: localDemoQuotaUsed, limit: 3 } });
+    }
     return request<{ cancelled: boolean; quota: UploadQuota }>('/invoices/upload/cancel', {
       method: 'POST',
       body: JSON.stringify({ invoice_id: invoiceId }),
@@ -254,12 +260,13 @@ export const api = {
   initiateUpload: (file: File) => {
     if (isLocalDemoSession()) {
       const invoiceId = `demo-upload-${crypto.randomUUID()}`;
+      localDemoQuotaUsed = Math.min(localDemoQuotaUsed + 1, 3);
       return Promise.resolve({
         invoice_id: invoiceId,
         upload_url: 'local-demo-upload',
         s3_key: `demo/${file.name}`,
         expires_in_seconds: 900,
-        quota: { date: new Date().toISOString().slice(0, 10), used: 1, limit: 3 },
+        quota: { date: new Date().toISOString().slice(0, 10), used: localDemoQuotaUsed, limit: 3 },
       });
     }
 
