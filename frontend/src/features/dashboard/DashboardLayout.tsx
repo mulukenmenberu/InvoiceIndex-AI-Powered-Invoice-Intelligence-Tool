@@ -14,6 +14,7 @@ import { InvoiceListView } from '../invoices/InvoiceListView';
 import { TaxesView } from '../taxes/TaxesView';
 import { SearchConsoleView } from '../search/SearchConsoleView';
 import { SettingsView } from './SettingsView';
+import { UseCasesView } from './UseCasesView';
 import { UploadModal } from '../invoices/UploadModal';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
 import { BrandText } from '../../components/common/BrandText';
@@ -26,12 +27,13 @@ interface DashboardLayoutProps {
   onNavigateTab: (tab: DashboardNavTab) => void;
 }
 
-export type DashboardNavTab = 'overview' | 'invoices' | 'taxes' | 'search' | 'settings';
+export type DashboardNavTab = 'overview' | 'invoices' | 'taxes' | 'search' | 'use-cases' | 'settings';
 
 const tabFromPath = (pathname: string): DashboardNavTab => {
   if (pathname.endsWith('/invoices')) return 'invoices';
   if (pathname.endsWith('/taxes')) return 'taxes';
   if (pathname.endsWith('/search')) return 'search';
+  if (pathname.endsWith('/use-cases')) return 'use-cases';
   if (pathname.endsWith('/settings')) return 'settings';
   return 'overview';
 };
@@ -165,7 +167,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
         <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <h1 className="text-base font-extrabold text-slate-900 capitalize">
-              {activeTab === 'overview' ? 'Overview' : activeTab === 'invoices' ? 'Invoice Management' : activeTab === 'taxes' ? 'Taxes & VAT' : activeTab === 'search' ? 'Content Search' : 'Workspace Settings'}
+              {activeTab === 'overview' ? 'Overview' : activeTab === 'invoices' ? 'Invoice Management' : activeTab === 'taxes' ? 'Taxes & VAT' : activeTab === 'search' ? 'Content Search' : activeTab === 'use-cases' ? 'Use Cases' : 'Workspace Settings'}
             </h1>
             <span className="text-[10px] bg-[#EFF6FF] text-[#155EEF] border border-[#D6E4FF] px-2 py-0.5 rounded-full font-bold">
               Beta
@@ -263,6 +265,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
           )}
           {activeTab === 'taxes' && <TaxesView />}
           {activeTab === 'search' && <SearchConsoleView />}
+          {activeTab === 'use-cases' && <UseCasesView />}
           {activeTab === 'settings' && <SettingsView />}
         </main>
       </div>

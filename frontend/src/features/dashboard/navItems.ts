@@ -4,6 +4,7 @@ import {
   Receipt,
   Search,
   Settings,
+  BriefcaseBusiness,
 } from 'lucide-react';
 import type { DashboardNavTab } from './DashboardLayout';
 export interface NavItem {
@@ -16,5 +17,6 @@ export const NAV_ITEMS: NavItem[] = [
   { tab: 'invoices',  label: 'Invoices',              icon: FileText        },
   { tab: 'taxes',     label: 'Taxes & VAT',           icon: Receipt         },
   { tab: 'search',    label: 'Content-Based Search',  icon: Search          },
+  { tab: 'use-cases', label: 'Use Cases',             icon: BriefcaseBusiness },
   { tab: 'settings',  label: 'Settings',              icon: Settings        },
 ];

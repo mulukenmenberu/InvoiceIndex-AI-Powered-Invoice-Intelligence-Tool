@@ -16,7 +16,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
   const navLinks = [
     { label: 'Features', href: '#features' },
     { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Search Preview', href: '#preview' },
+    { label: 'Use Cases', href: '/invoiceindex-invoice-intelligency-tool-use-cases' },
+    // { label: 'Search Preview', href: '#preview' },
     { label: 'Pricing', href: '#pricing' },
     { label: 'Demo', href: '#demo' },
   ];
@@ -36,6 +37,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
             <a
               key={link.label}
               href={link.href}
+              onClick={link.href === '/invoiceindex-invoice-intelligency-tool-use-cases' ? (event) => {
+                event.preventDefault();
+                window.history.pushState({}, '', '/invoiceindex-invoice-intelligency-tool-use-cases');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+                window.scrollTo(0, 0);
+              } : undefined}
               className="text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors duration-150"
             >
               {link.label}
