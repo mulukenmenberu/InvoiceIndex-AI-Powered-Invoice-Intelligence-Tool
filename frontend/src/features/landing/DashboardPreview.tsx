@@ -9,6 +9,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
+import { BrandText } from '../../components/common/BrandText';
 
 interface DashboardPreviewProps {
   onNavigateDashboard: () => void;
@@ -84,7 +85,7 @@ export const DashboardPreview: React.FC<DashboardPreviewProps> = ({ onNavigateDa
               <div>
                 <div className="flex items-center gap-2.5 px-2 mb-6">
                   <InvoiceIndexLogo className="w-7 h-7" size={28} />
-                  <span className="font-extrabold text-sm text-[#080F24]">InvoiceIndex</span>
+                  <BrandText size="small" />
                 </div>
 
                 <div className="space-y-1">

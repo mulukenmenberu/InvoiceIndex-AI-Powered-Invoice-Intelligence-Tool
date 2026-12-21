@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
 import { api } from '../../services/api';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
+import { BrandText } from '../../components/common/BrandText';
 interface DemoEntryPageProps {
   onBack: () => void;
 }
@@ -60,7 +61,9 @@ export const DemoEntryPage: React.FC<DemoEntryPageProps> = ({ onBack }) => {
           <InvoiceIndexLogo className="w-10 h-10" />
           <div>
             <h1 className="text-xl font-extrabold text-[#080F24]">
-              {mode === 'signin' ? 'Sign in to InvoiceIndex' : 'Create your workspace'}
+              {mode === 'signin' ? (
+                <span className="flex items-center gap-1.5"><span>Sign in to</span><BrandText size="xsmall" /></span>
+              ) : 'Create your workspace'}
             </h1>
             <p className="text-xs text-slate-500">
               {mode === 'signin' ? 'Access your invoice intelligence console' : 'A private workspace connected to AWS'}

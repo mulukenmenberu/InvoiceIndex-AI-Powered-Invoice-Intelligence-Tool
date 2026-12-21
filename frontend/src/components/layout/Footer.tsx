@@ -1,6 +1,7 @@
 import React from 'react';
 import { BookOpen, ShieldCheck } from 'lucide-react';
 import { InvoiceIndexLogo } from '../common/InvoiceIndexLogo';
+import { BrandText } from '../common/BrandText';
 
 const GithubIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
@@ -28,7 +29,7 @@ export const Footer: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <InvoiceIndexLogo className="w-8 h-8" />
               <span className="font-extrabold text-base tracking-tight text-slate-900">
-                InvoiceIndex
+                <BrandText size="medium" />
               </span>
             </div>
             

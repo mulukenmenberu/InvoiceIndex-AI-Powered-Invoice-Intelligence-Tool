@@ -13,6 +13,7 @@ import { SearchConsoleView } from '../search/SearchConsoleView';
 import { SettingsView } from './SettingsView';
 import { UploadModal } from '../invoices/UploadModal';
 import { InvoiceIndexLogo } from '../../components/common/InvoiceIndexLogo';
+import { BrandText } from '../../components/common/BrandText';
 import { api, UploadQuota } from '../../services/api';
 import { NAV_ITEMS } from './navItems';
 
@@ -62,7 +63,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
             <div className="flex items-center gap-2.5">
               <InvoiceIndexLogo className="w-8 h-8" />
               <div>
-                <span className="font-extrabold font-brand text-sm text-slate-900 block leading-tight">InvoiceIndex</span>
+                <BrandText size="small" />
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="text-[10px] text-slate-400 font-medium">AI Intelligence Console</span>
                   <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#DBEAFE] text-[#155EEF] border border-[#D6E4FF]">β</span>

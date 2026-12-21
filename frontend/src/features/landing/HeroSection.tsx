@@ -20,6 +20,8 @@ interface HeroSectionProps {
   onNavigateDashboard: () => void;
 }
 
+import { BrandText } from '../../components/common/BrandText';
+
 const TRUST_AVATARS = ['MM', 'SL', 'JK', 'AR'];
 
 const PREVIEW_PATHS = [
@@ -258,7 +260,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <BarChart3 className="w-3 h-3 text-white" />
                     </div>
                     <span className="text-xs font-bold text-[#080F24]">
-                      InvoiceIndex
+                      <BrandText size="small" />
                     </span>
                   </div>
 

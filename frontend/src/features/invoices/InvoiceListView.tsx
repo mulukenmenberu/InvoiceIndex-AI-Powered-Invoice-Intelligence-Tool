@@ -39,30 +39,44 @@ function formatDetailValue(value: unknown): string {
 
 function getDynamicDetails(invoice: InvoiceRecord): Array<[string, unknown]> {
   const details: Array<[string, unknown]> = [];
-  if (invoice.documentTitle) details.push(['Document type', invoice.documentTitle]);
-  if (invoice.vendorTaxId) details.push(['Vendor tax ID', invoice.vendorTaxId]);
-  if (invoice.dueDate) details.push(['Due date', invoice.dueDate]);
-  if (invoice.currency) details.push(['Currency', invoice.currency]);
+  if (invoice.documentTitle) details.push(['Document Type', invoice.documentTitle]);
+  if (invoice.vendorTaxId) details.push(['Vendor Tax ID', invoice.vendorTaxId]);
+  if (invoice.dueDate) details.push(['Due Date', invoice.dueDate]);
 
+  // Skip fields already shown in the main table columns
+  const SKIP_KEYS = new Set([
+    'vendor_name', 'vendor / company', 'vendorname', 'company',
+    'invoice_number', 'invoicenumber', 'invoice number', 'invoice id', 'bill number',
+    'invoice_date', 'issue_date', 'issuedate', 'invoice date', 'date',
+    'due_date', 'duedate', 'due date',
+    'subtotal', 'sub total', 'sub-total', 'net amount',
+    'tax_amount', 'taxamount', 'tax amount', 'vat', 'tax',
+    'total_amount', 'totalamount', 'total amount', 'total', 'grand total',
+    'currency',
+    'vendor_tax_id', 'vendortaxid', 'tax id', 'vat id', 'gstin', 'siret',
+    'document_title', 'documenttitle', 'document type', 'document title',
+  ]);
+
+  const seen = new Set<string>();
+  for (const [k] of details) seen.add(k.toLowerCase());
+
+  // key_value_pairs is the primary source — Bedrock puts every extracted field here
   const sources = [invoice.keyValuePairs, invoice.extractedData];
-  const seen = new Set(details.map(([key]) => key.toLowerCase()));
   for (const source of sources) {
     if (!source) continue;
-    for (const [key, value] of Object.entries(source)) {
-      const normalizedKey = formatDetailLabel(key);
-      if (seen.has(normalizedKey.toLowerCase()) || normalizedKey.toLowerCase() in {
-        vendorname: true,
-        invoicenumber: true,
-        invoicedate: true,
-        issueDate: true,
-        duedate: true,
-        subtotal: true,
-        taxamount: true,
-        totalamount: true,
-      }) continue;
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) continue;
-      seen.add(normalizedKey.toLowerCase());
-      details.push([normalizedKey, value]);
+    for (const [rawKey, value] of Object.entries(source)) {
+      const normalizedKey = formatDetailLabel(rawKey);
+      const lowerKey = normalizedKey.toLowerCase();
+      if (seen.has(lowerKey) || SKIP_KEYS.has(lowerKey) || SKIP_KEYS.has(rawKey.toLowerCase())) continue;
+      if (value === null || value === undefined || value === '') continue;
+      seen.add(lowerKey);
+      // Stringify nested objects so nothing is silently dropped
+      const displayValue = typeof value === 'object' && !Array.isArray(value)
+        ? Object.entries(value as Record<string, unknown>)
+            .map(([k, v]) => `${formatDetailLabel(k)}: ${v}`)
+            .join(', ')
+        : value;
+      details.push([normalizedKey, displayValue]);
     }
   }
   return details;
@@ -287,7 +301,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                     </td>
                     <td className="p-3.5 align-top">
                       <div className="space-y-1 min-w-[170px]">
-                        {getDynamicDetails(inv).slice(0, 3).map(([label, value]) => (
+                        {getDynamicDetails(inv).slice(0, 6).map(([label, value]) => (
                           <div key={label} className="flex items-baseline gap-1.5">
                             <span className="text-[9px] font-bold uppercase tracking-wide text-slate-400 shrink-0">{label}</span>
                             <span className="text-[11px] font-semibold text-slate-700 truncate">{formatDetailValue(value)}</span>

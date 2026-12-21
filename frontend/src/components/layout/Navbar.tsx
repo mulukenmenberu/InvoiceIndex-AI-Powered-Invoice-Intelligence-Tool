@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, ArrowRight, Menu, X, LayoutDashboard } from 'lucide-react';
 import { InvoiceIndexLogo } from '../common/InvoiceIndexLogo';
+import { BrandText } from '../common/BrandText';
 import { hasValidSession } from '../../services/api';
 
 interface NavbarProps {
@@ -26,9 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
         {/* Brand Logo */}
         <a href="#" className="flex items-center gap-2.5 group">
           <InvoiceIndexLogo className="w-8 h-8" />
-          <span className="font-extrabold font-brand text-base tracking-tight text-slate-900 group-hover:text-brand-900 transition-colors">
-            InvoiceIndex
-          </span>
+          <BrandText size="small" className="group-hover:opacity-80 transition-opacity" />
         </a>
 
         {/* Desktop Nav Links */}
