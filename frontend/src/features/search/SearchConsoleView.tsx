@@ -4,7 +4,7 @@ import { api, InvoiceResponse } from '../../services/api';
 import { SkeletonSearchResults } from '../../components/common/Skeleton';
 
 export const SearchConsoleView: React.FC = () => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(() => new URLSearchParams(window.location.search).get('search') || '');
   const [results, setResults] = useState<InvoiceResponse[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -34,6 +34,12 @@ export const SearchConsoleView: React.FC = () => {
   };
 
   useEffect(() => {
+    if (query.trim().length >= 3) {
+      const params = new URLSearchParams(window.location.search);
+      params.set('search', query.trim());
+      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+    }
+
     if (query.trim().length < 3) {
       setSearched(false);
       setResults([]);

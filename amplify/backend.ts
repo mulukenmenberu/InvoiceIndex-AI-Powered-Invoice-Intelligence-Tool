@@ -187,6 +187,9 @@ addRoute('invoices/quota', 'GET', uploadFunction);
 addRoute('invoices/search',       'GET',    searchFunction);
 addRoute('invoices',              'GET',    searchFunction);
 addRoute('invoices/{invoiceId}',  'GET',    getFunction);
+addRoute('invoices/{invoiceId}',  'PUT',    getFunction);
+addRoute('invoices/{invoiceId}/review', 'PUT', getFunction);
+addRoute('invoices/{invoiceId}',  'PUT',    getFunction);
 addRoute('invoices/{invoiceId}',  'DELETE', deleteFunction);
 
 // ── Outputs (picked up by amplify.yml to set VITE_API_BASE_URL) ──────────────

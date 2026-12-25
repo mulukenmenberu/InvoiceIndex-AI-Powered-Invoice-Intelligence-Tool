@@ -53,7 +53,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
     <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6">
       <nav className="max-w-5xl mx-auto glass-pill rounded-full px-5 py-2 flex items-center justify-between transition-all duration-300">
         {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-2.5 group">
+        <a
+          href="/"
+          onClick={(event) => {
+            event.preventDefault();
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            window.scrollTo(0, 0);
+          }}
+          className="flex items-center gap-2.5 group"
+        >
           <InvoiceIndexLogo className="w-8 h-8" />
           <BrandText size="small" className="group-hover:opacity-80 transition-opacity" />
         </a>
@@ -108,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
             </button>
           )}
           <button
-            onClick={sessionActive ? () => window.location.assign('/dashboard') : onNavigateDashboard}
+            onClick={sessionActive ? onNavigateDashboard : onNavigateDashboard}
             className="group relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm hover:bg-slate-800 hover:shadow transition-all duration-150 active:scale-95"
           >
             {sessionActive ? (

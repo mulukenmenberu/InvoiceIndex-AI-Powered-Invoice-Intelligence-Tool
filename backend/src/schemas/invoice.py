@@ -143,6 +143,24 @@ class InvoiceUploadResponse(BaseModel):
     quota: UploadQuotaResponse
 
 
+class InvoiceReviewRequest(BaseModel):
+    """Human-verified correction payload for an extracted invoice."""
+
+    review_status: Literal["needs_review", "reviewed", "rejected"] = "reviewed"
+    invoice_number: str | None = None
+    vendor_name: str | None = None
+    vendor_tax_id: str | None = None
+    issue_date: str | None = None
+    due_date: str | None = None
+    currency: str | None = None
+    subtotal: float | None = None
+    tax_amount: float | None = None
+    total_amount: float | None = None
+    key_value_pairs: dict[str, Any] | None = None
+    line_items: list[LineItemSchema] | None = None
+    corrections: dict[str, Any] = Field(default_factory=dict)
+
+
 class InvoiceResponse(BaseModel):
     """Complete invoice details response."""
 
@@ -172,5 +190,9 @@ class InvoiceResponse(BaseModel):
     s3_key: str
     document_url: str | None = None
     error_message: str | None = None
+    review_status: Literal["needs_review", "reviewed", "rejected"] = "needs_review"
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+    corrections: dict[str, Any] = Field(default_factory=dict)
     created_at: str
     updated_at: str | None = None

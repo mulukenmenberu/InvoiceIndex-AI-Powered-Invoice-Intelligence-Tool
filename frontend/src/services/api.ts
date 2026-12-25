@@ -232,6 +232,22 @@ export const api = {
     return request<InvoiceResponse>(`/invoices/${encodeURIComponent(invoiceId)}`);
   },
 
+  reviewInvoice: (invoiceId: string, payload: Record<string, unknown>) => {
+    if (isLocalDemoSession()) {
+      const invoice = localDemoInvoices.find((item) => item.invoice_id === invoiceId);
+      if (invoice) {
+        Object.assign(invoice, payload);
+        invoice.review_status = payload.review_status as InvoiceResponse['review_status'] || 'reviewed';
+        invoice.reviewed_at = new Date().toISOString();
+      }
+      return Promise.resolve(invoice || null);
+    }
+    return request<InvoiceResponse>(`/invoices/${encodeURIComponent(invoiceId)}/review`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
   deleteInvoice: (invoiceId: string) => {
     if (isLocalDemoSession()) {
       localDemoInvoices = localDemoInvoices.filter((invoice) => invoice.invoice_id !== invoiceId);
@@ -362,6 +378,10 @@ export interface InvoiceResponse {
   error_message?: string;
   created_at: string;
   updated_at?: string;
+  review_status?: 'needs_review' | 'reviewed' | 'rejected';
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  corrections?: Record<string, unknown>;
 }
 
 export interface SearchResponse {

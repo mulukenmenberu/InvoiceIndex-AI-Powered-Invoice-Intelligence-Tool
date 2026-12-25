@@ -200,3 +200,10 @@ Detailed architecture specifications, component breakdowns, and data schemas can
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
+
+
+- Remining works 
+    - exraction correction (write back if anythign is worng)
+    - independult progress on bulk upload
+    - if possible, upload and extraction proscess isolation 
+    

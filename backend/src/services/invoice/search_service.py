@@ -63,6 +63,10 @@ class SearchService:
                     s3_key=inv.s3_key,
                     document_url=doc_url,
                     error_message=inv.error_message,
+                    review_status=inv.review_status,
+                    reviewed_by=inv.reviewed_by,
+                    reviewed_at=inv.reviewed_at,
+                    corrections=inv.corrections,
                     created_at=inv.created_at,
                     updated_at=inv.updated_at,
                 )
