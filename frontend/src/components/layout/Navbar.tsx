@@ -46,7 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
     { label: 'Use Cases', href: '/invoiceindex-invoice-intelligency-tool-use-cases' },
     // { label: 'Search Preview', href: '#preview' },
     { label: 'Pricing', href: '#pricing' },
-    { label: 'Demo', href: '#demo' },
+    ...(!sessionActive ? [{ label: 'Demo', href: '#demo' }] : []),
   ];
 
   return (
