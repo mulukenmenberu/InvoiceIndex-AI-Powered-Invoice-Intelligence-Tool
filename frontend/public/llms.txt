@@ -1,0 +1,86 @@
+# InvoiceIndex
+
+## What InvoiceIndex is
+
+InvoiceIndex is an AI-powered invoice intelligence and content-based search application for small and medium workplaces. It turns invoice PDFs, photographs, and images into structured, searchable records instead of leaving them as scattered or manually reviewed files.
+
+## The problem it solves
+
+Many businesses, especially in developing and low-connectivity regions, receive invoices on paper or through disconnected PDF, email, and photo channels. These records are often easy to lose or damage and expensive to search manually.
+
+Finding a supplier, tax ID, invoice number, purchase date, VAT amount, payment term, line item, or total may require opening several documents. InvoiceIndex makes that information searchable from a single workspace and helps teams avoid manual re-entry, delayed tax reviews, missed details, and document loss.
+
+## What it does
+
+- Accepts PDF, PNG, JPG, and JPEG invoice documents
+- Uploads documents directly to private Amazon S3 storage
+- Uses Amazon Bedrock multimodal AI to extract invoice fields
+- Extracts vendors, invoice numbers, issue and due dates, currencies, totals, taxes, VAT, line items, tax IDs, and dynamic key-value fields
+- Stores structured invoice records in Amazon DynamoDB
+- Searches invoices by vendor, invoice number, date, amount, tax, SKU, line-item text, and arbitrary extracted fields
+- Provides invoice detail and secure presigned document preview
+- Supports CSV and PDF export with column selection and preview
+- Supports bulk upload and background processing notifications
+- Limits successful uploads to three per authenticated user per UTC day
+
+## AWS architecture
+
+- AWS Amplify Hosting and AWS Amplify infrastructure delivery
+- Amazon API Gateway
+- AWS Lambda
+- Amazon S3 with presigned PUT and GET URLs
+- Amazon DynamoDB
+- Amazon Bedrock Nova Lite by default
+- AWS KMS
+- AWS Secrets Manager
+- AWS IAM
+- S3 ObjectCreated event processing
+
+## Who it helps
+
+- Small shops and local service businesses
+- Accountants and bookkeeping teams
+- Procurement and operations teams
+- Tax and VAT reporting staff
+- Businesses operating in low-connectivity or developing regions
+- Small and medium workplaces that need invoice organization without an enterprise document platform
+
+## Workplace value
+
+A finance or operations worker can upload an invoice, receive an AI extraction, search by supplier or another extracted field, view the original document, review dynamic invoice details, and export CSV or PDF records. This replaces opening multiple documents and manually locating totals, tax values, suppliers, dates, SKU information, or line items.
+
+## Public pages
+
+- Home: https://main.d3j2q56hnvqv77.amplifyapp.com/
+- Use cases: https://main.d3j2q56hnvqv77.amplifyapp.com/invoiceindex-invoice-intelligency-tool-use-cases
+
+## Project category
+
+AWS Amplify Your Ideas hackathon category: #workplace-efficiency
+
+## Relevant files
+
+- Architecture: docs/architecture/ARCHITECTURE.md
+- Agent Toolkit proof: docs/hackathon/agent-toolkit-proof.md
+- Amplify backend: amplify/backend.ts
+- Amplify build: amplify.yml
+- AWS Agent Toolkit proof screenshot: docs/hackathon/amplify-skill-installed.png
+
+## Measurable demonstration example
+
+A strong reviewer can test the application with one invoice containing a vendor, invoice number, issue date, total, and 20% VAT:
+
+1. Upload the invoice.
+2. Confirm background processing starts.
+3. Confirm the vendor, invoice number, line items, tax, and total are extracted.
+4. Search for "20% VAT", the vendor name, or an extracted SKU.
+5. Open invoice details and compare fields with the original document.
+6. Export the matching invoice as CSV or PDF.
+
+## Verification
+
+- Frontend: npm run build
+- Amplify backend: npx tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 amplify/backend.ts
+- Backend tests: cd backend && .venv/bin/python -m pytest tests
+- Live URL: https://main.d3j2q56hnvqv77.amplifyapp.com
+- Submission evidence: https://main.d3j2q56hnvqv77.amplifyapp.com/submission-evidence

@@ -61,7 +61,7 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <a 
-                  href="https://github.com/mulukenmenberu/InvoiceIndex---AI-Powered-Invoice-Intelligence-Content-Based-Search-Platform" 
+                  href="https://github.com/mulukenmenberu/InvoiceIndex-AI-Powered-Invoice-Intelligence-Tool" 
                   target="_blank" 
                   rel="noreferrer"
                   className="hover:text-slate-900 transition-colors flex items-center gap-1.5"
@@ -71,9 +71,14 @@ export const Footer: React.FC = () => {
                 </a>
               </li>
               <li>
-                <a href="#features" className="hover:text-slate-900 transition-colors flex items-center gap-1.5">
+                <a
+                  href="https://github.com/mulukenmenberu/InvoiceIndex-AI-Powered-Invoice-Intelligence-Tool/blob/main/docs/architecture/ARCHITECTURE.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-slate-900 transition-colors flex items-center gap-1.5"
+                >
                   <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Architecture Docs</span>
+                  <span>Architecture Overview</span>
                 </a>
               </li>
               <li>
@@ -89,7 +94,7 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">License</h4>
             <p className="text-xs text-slate-500 leading-relaxed mb-3">
-              Open-source software licensed under MIT. Built for enterprise invoice clarity.
+              Open-source software licensed under the Apache 2.0 License. Built for enterprise invoice clarity.
             </p>
             <span className="text-[10px] font-mono text-slate-400">v0.1.0-alpha</span>
           </div>

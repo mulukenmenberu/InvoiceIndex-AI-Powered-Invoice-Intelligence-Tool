@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkles, ArrowRight, Menu, X, LayoutDashboard } from 'lucide-react';
 import { InvoiceIndexLogo } from '../common/InvoiceIndexLogo';
 import { BrandText } from '../common/BrandText';
@@ -11,21 +11,58 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   const sessionActive = hasValidSession();
+
+  useEffect(() => {
+    if (window.location.pathname !== '/') {
+      setActiveSection('');
+      return;
+    }
+
+    const sectionIds = ['features', 'how-it-works', 'use-cases', 'pricing', 'demo'];
+    const updateActiveSection = () => {
+      const marker = window.scrollY + 180;
+      let current = '';
+      for (const id of sectionIds) {
+        const element = document.getElementById(id);
+        if (element && element.offsetTop <= marker) current = id;
+      }
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('popstate', updateActiveSection);
+    return () => {
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('popstate', updateActiveSection);
+    };
+  }, []);
 
   const navLinks = [
     { label: 'Features', href: '#features' },
     { label: 'How It Works', href: '#how-it-works' },
-    { label: 'Search Preview', href: '#preview' },
+    { label: 'Use Cases', href: '/invoiceindex-invoice-intelligency-tool-use-cases' },
+    // { label: 'Search Preview', href: '#preview' },
     { label: 'Pricing', href: '#pricing' },
-    { label: 'Demo', href: '#demo' },
+    ...(!sessionActive ? [{ label: 'Demo', href: '#demo' }] : []),
   ];
 
   return (
     <header className="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6">
       <nav className="max-w-5xl mx-auto glass-pill rounded-full px-5 py-2 flex items-center justify-between transition-all duration-300">
         {/* Brand Logo */}
-        <a href="#" className="flex items-center gap-2.5 group">
+        <a
+          href="/"
+          onClick={(event) => {
+            event.preventDefault();
+            window.history.pushState({}, '', '/');
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            window.scrollTo(0, 0);
+          }}
+          className="flex items-center gap-2.5 group"
+        >
           <InvoiceIndexLogo className="w-8 h-8" />
           <BrandText size="small" className="group-hover:opacity-80 transition-opacity" />
         </a>
@@ -36,9 +73,35 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
             <a
               key={link.label}
               href={link.href}
-              className="text-xs font-semibold text-slate-600 hover:text-slate-950 transition-colors duration-150"
+              onClick={link.href === '/invoiceindex-invoice-intelligency-tool-use-cases' ? (event) => {
+                event.preventDefault();
+                window.history.pushState({}, '', '/invoiceindex-invoice-intelligency-tool-use-cases');
+                window.dispatchEvent(new PopStateEvent('popstate'));
+                window.scrollTo(0, 0);
+              } : link.href.startsWith('#') && window.location.pathname !== '/' ? (event) => {
+                event.preventDefault();
+                const sectionId = link.href.slice(1);
+                window.history.pushState({}, '', `/#${sectionId}`);
+                window.dispatchEvent(new PopStateEvent('popstate'));
+                window.requestAnimationFrame(() => {
+                  window.setTimeout(() => {
+                    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }, 180);
+                });
+              } : undefined}
+              className={`relative text-xs font-semibold transition-colors duration-150 ${
+                (link.href === '/invoiceindex-invoice-intelligency-tool-use-cases' && typeof window !== 'undefined' && window.location.pathname === '/invoiceindex-invoice-intelligency-tool-use-cases') ||
+                (link.href.startsWith('#') && activeSection === link.href.slice(1))
+                  ? 'text-[#155EEF]' : 'text-slate-600 hover:text-slate-950'
+              }`}
             >
               {link.label}
+              {(
+                (link.href === '/invoiceindex-invoice-intelligency-tool-use-cases' && typeof window !== 'undefined' && window.location.pathname === '/invoiceindex-invoice-intelligency-tool-use-cases') ||
+                (link.href.startsWith('#') && activeSection === link.href.slice(1))
+              ) && (
+                <span className="absolute left-1/2 -bottom-2 h-0.5 w-5 -translate-x-1/2 rounded-full bg-[#155EEF]" />
+              )}
             </a>
           ))}
         </div>
@@ -54,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDemo, onNavigateDashboard 
             </button>
           )}
           <button
-            onClick={sessionActive ? () => window.location.assign('/dashboard') : onNavigateDashboard}
+            onClick={sessionActive ? onNavigateDashboard : onNavigateDashboard}
             className="group relative inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-sm hover:bg-slate-800 hover:shadow transition-all duration-150 active:scale-95"
           >
             {sessionActive ? (

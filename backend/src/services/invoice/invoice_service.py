@@ -12,6 +12,7 @@ from src.schemas.invoice import (
     InvoiceResponse,
     InvoiceUploadResponse,
     UploadQuotaResponse,
+    InvoiceReviewRequest,
     LineItemSchema,
     TaxBreakdownSchema,
 )
@@ -234,6 +235,51 @@ class InvoiceService:
             logger.warning("Could not delete cancelled pending S3 object")
         return True
 
+    def review_invoice(
+        self,
+        user_id: str,
+        invoice_id: str,
+        reviewer_id: str,
+        request: InvoiceReviewRequest,
+    ) -> InvoiceResponse | None:
+        """Persist a human review and optional correction values for an invoice."""
+        invoice = self.invoice_repo.get_by_id(user_id, invoice_id)
+        if not invoice:
+            return None
+
+        if request.invoice_number is not None:
+            invoice.invoice_number = request.invoice_number
+        if request.vendor_name is not None:
+            invoice.vendor_name = request.vendor_name
+        if request.vendor_tax_id is not None:
+            invoice.vendor_tax_id = request.vendor_tax_id
+        if request.issue_date is not None:
+            invoice.issue_date = request.issue_date
+        if request.due_date is not None:
+            invoice.due_date = request.due_date
+        if request.currency is not None:
+            invoice.currency = request.currency
+        if request.subtotal is not None:
+            invoice.subtotal = request.subtotal
+        if request.tax_amount is not None:
+            invoice.tax_amount = request.tax_amount
+        if request.total_amount is not None:
+            invoice.total_amount = request.total_amount
+        if request.key_value_pairs is not None:
+            invoice.key_value_pairs = request.key_value_pairs
+        if request.line_items is not None:
+            invoice.line_items = [item.model_dump() for item in request.line_items]
+
+        now = datetime.now(UTC).isoformat()
+        invoice.review_status = request.review_status
+        invoice.reviewed_by = reviewer_id
+        invoice.reviewed_at = now
+        invoice.corrections = request.corrections
+        invoice.updated_at = now
+        invoice.search_tokens = invoice.generate_search_tokens()
+        self.invoice_repo.save(invoice)
+        return self.get_invoice_details(user_id, invoice_id)
+
     def get_invoice_details(self, user_id: str, invoice_id: str) -> InvoiceResponse | None:
         """Fetch invoice and append a time-limited presigned GET URL for viewing."""
         invoice = self.invoice_repo.get_by_id(user_id, invoice_id)
@@ -271,6 +317,10 @@ class InvoiceService:
             s3_key=invoice.s3_key,
             document_url=doc_url,
             error_message=invoice.error_message,
+            review_status=invoice.review_status,
+            reviewed_by=invoice.reviewed_by,
+            reviewed_at=invoice.reviewed_at,
+            corrections=invoice.corrections,
             created_at=invoice.created_at,
             updated_at=invoice.updated_at,
         )

@@ -709,3 +709,57 @@ def test_daily_upload_quota_releases_failed_processing() -> None:
 
     mock_user_repo.release_daily_upload.assert_called_once_with("user-100")
     assert invoice.quota_reserved is False
+
+
+def test_invoice_review_persists_status_and_corrections() -> None:
+    """Human review updates normalized fields and review metadata in DynamoDB."""
+    mock_invoice_repo = MagicMock()
+    invoice = Invoice(
+        invoice_id="inv-review",
+        user_id="user-review",
+        s3_key="raw/user-review/inv-review.pdf",
+        file_name="invoice.pdf",
+        content_type="application/pdf",
+        status="PROCESSED",
+        invoice_number="INV-OLD",
+        vendor_name="Old Vendor",
+        subtotal=100.0,
+        tax_amount=20.0,
+        total_amount=120.0,
+    )
+    mock_invoice_repo.get_by_id.return_value = invoice
+
+    mock_s3 = MagicMock()
+    mock_s3.generate_presigned_download_url.return_value = "https://example.com/preview"
+    service = InvoiceService(
+        s3_service=mock_s3,
+        invoice_repo=mock_invoice_repo,
+        bedrock_service=MagicMock(),
+        user_repo=MagicMock(),
+    )
+
+    from src.schemas.invoice import InvoiceReviewRequest
+
+    updated = service.review_invoice(
+        user_id="user-review",
+        invoice_id="inv-review",
+        reviewer_id="user-review",
+        request=InvoiceReviewRequest(
+            review_status="reviewed",
+            invoice_number="INV-CORRECTED",
+            vendor_name="Correct Vendor",
+            subtotal=110.0,
+            tax_amount=22.0,
+            total_amount=132.0,
+            corrections={"total_amount": "Corrected by reviewer"},
+        ),
+    )
+
+    assert updated is not None
+    assert updated.invoice_number == "INV-CORRECTED"
+    assert updated.vendor_name == "Correct Vendor"
+    assert updated.total_amount == 132.0
+    assert updated.review_status == "reviewed"
+    assert updated.reviewed_by == "user-review"
+    assert updated.reviewed_at
+    mock_invoice_repo.save.assert_called()

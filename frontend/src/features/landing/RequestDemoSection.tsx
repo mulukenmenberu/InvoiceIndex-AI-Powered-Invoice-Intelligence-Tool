@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Send, CheckCircle2, Sparkles, Building, Mail, User, Lock, Loader2 } from 'lucide-react';
+import { Send, CheckCircle2, Sparkles, Building, Mail, User, Lock, Loader2, Eye, EyeOff } from 'lucide-react';
 import { api } from '../../services/api';
 export const RequestDemoSection: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +13,7 @@ export const RequestDemoSection: React.FC = () => {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   // Demo credentials always open the local dashboard session, even when the
   // deployed API is unreachable or unconfigured.
   const isDemoAccount = ['demo', 'demo@demo.com'].includes(formData.email.trim().toLowerCase()) || formData.name.trim().toLowerCase() === 'demo';
@@ -106,7 +107,7 @@ export const RequestDemoSection: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Work Email *
+                      Work or Personal Email *
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -133,14 +134,22 @@ export const RequestDemoSection: React.FC = () => {
                         <Lock className="w-4 h-4 text-slate-400" />
                       </div>
                       <input
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         required={!isDemoAccount}
                         minLength={isDemoAccount ? undefined : 8}
                         value={formData.password}
                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                         placeholder={isDemoAccount ? 'Any password works for the demo' : 'At least 8 characters'}
-                        className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
+                        className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#080F24] focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:bg-white"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((visible) => !visible)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#155EEF]"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
                   <div>

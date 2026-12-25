@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { UploadCloud, X, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
+import { UploadCloud, X, CheckCircle2, Loader2, AlertCircle, Files } from 'lucide-react';
 import { api, UploadQuota } from '../../services/api';
+import { uploadQueue } from '../../services/uploadQueue';
 
 interface UploadModalProps {
   onClose: () => void;
 }
 
+const MAX_BYTES = 1024 * 1024;
+
 export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
   const [dragActive, setDragActive] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [status, setStatus] = useState<'idle' | 'uploading' | 'processing' | 'done' | 'error'>('idle');
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [status, setStatus] = useState<'idle' | 'starting' | 'error'>('idle');
   const [error, setError] = useState('');
   const [quota, setQuota] = useState<UploadQuota | null>(null);
 
@@ -17,199 +20,183 @@ export const UploadModal: React.FC<UploadModalProps> = ({ onClose }) => {
     api.getUploadQuota().then(setQuota).catch(() => setQuota(null));
   }, []);
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
+  const validateAndAddFiles = (files: File[]) => {
+    setStatus('idle');
+    setError('');
+    const accepted: File[] = [];
+    const rejected: string[] = [];
+
+    for (const file of files) {
+      const extension = file.name.split('.').pop()?.toLowerCase();
+      const allowed = ['pdf', 'png', 'jpg', 'jpeg'].includes(extension || '')
+        && (file.type === '' || ['application/pdf', 'image/png', 'image/jpeg'].includes(file.type));
+      if (!allowed) {
+        rejected.push(`${file.name}: unsupported format`);
+      } else if (file.size > MAX_BYTES) {
+        rejected.push(`${file.name}: maximum size is 1 MB`);
+      } else {
+        accepted.push(file);
+      }
     }
+
+    setSelectedFiles((current) => {
+      const merged = [...current];
+      for (const file of accepted) {
+        if (!merged.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) {
+          merged.push(file);
+        }
+      }
+
+      const messages = [...rejected];
+      if (quota && quota.used + merged.length > quota.limit) {
+        const remaining = Math.max(quota.limit - quota.used, 0);
+        messages.push(remaining === 0
+          ? 'Daily upload limit reached. No uploads remain today.'
+          : `Only ${remaining} successful upload${remaining === 1 ? '' : 's'} remain today; reduce your selection to ${remaining} file${remaining === 1 ? '' : 's'}.`);
+      }
+
+      if (messages.length) {
+        setError(messages.join(' · '));
+        setStatus('error');
+      }
+      return merged;
+    });
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleDropFiles = (event: React.DragEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
     setDragActive(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileSelected(e.dataTransfer.files[0]);
-    }
+    validateAndAddFiles(Array.from(event.dataTransfer.files));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      handleFileSelected(e.target.files[0]);
-    }
-  };
-
-  const handleFileSelected = async (file: File) => {
-    setSelectedFile(file);
+  const handleStartUploads = () => {
+    if (!selectedFiles.length) return;
+    setStatus('starting');
     setError('');
 
-    const MAX_BYTES = 1 * 1024 * 1024; // 1 MB
-    if (file.size > MAX_BYTES) {
+    if (quota && quota.used + selectedFiles.length > quota.limit) {
       setStatus('error');
-      setError(`File is too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed size is 1 MB.`);
+      setError(`Only ${Math.max(quota.limit - quota.used, 0)} successful upload(s) remain today.`);
       return;
     }
 
-    if (!api.isConfigured()) {
-      setStatus('error');
-      setError('The API endpoint is not configured. Deploy the Amplify backend or set VITE_API_BASE_URL, then redeploy.');
-      return;
-    }
-
-    let uploadId = '';
-    let s3UploadCompleted = false;
-    try {
-      if (quota && quota.used >= quota.limit) {
-        throw new Error('Daily upload limit reached. You can upload up to 3 invoices per day.');
-      }
-      setStatus('uploading');
-      const upload = await api.initiateUpload(file);
-      uploadId = upload.invoice_id;
-      setQuota(upload.quota);
-      await api.uploadToS3(upload.upload_url, file);
-      s3UploadCompleted = true;
-      setStatus('processing');
-
-      for (let attempt = 0; attempt < 30; attempt += 1) {
-        await new Promise((resolve) => window.setTimeout(resolve, 2000));
-        const invoice = await api.getInvoice(upload.invoice_id);
-        if (invoice.status === 'PROCESSED') {
-          setStatus('done');
-          return;
-        }
-        if (invoice.status === 'FAILED') {
-          throw new Error(invoice.error_message || 'Amazon Bedrock could not process this invoice');
-        }
-      }
-
-      throw new Error('Processing is still in progress. The invoice will remain available under Invoices.');
-    } catch (uploadError) {
-      if (uploadId && !s3UploadCompleted) {
-        try {
-          const cancellation = await api.cancelUpload(uploadId);
-          setQuota(cancellation.quota);
-        } catch {
-          // Keep the original upload error when cancellation is unavailable.
-        }
-      }
-      setStatus('error');
-      setError(uploadError instanceof Error ? uploadError.message : 'Upload failed');
-    }
+    void uploadQueue.startFiles(selectedFiles);
+    onClose();
   };
+
+  const remaining = quota ? Math.max(quota.limit - quota.used, 0) : 3;
+  const selectionExceedsQuota = quota ? quota.used + selectedFiles.length > quota.limit : false;
+  const hasBlockingError = status === 'error' && Boolean(error);
+  const uploadDisabled = !selectedFiles.length || status === 'starting' || hasBlockingError || selectionExceedsQuota;
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95">
-        
-        {/* Close Button */}
+      <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95">
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+          aria-label="Close upload modal"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-extrabold text-slate-900 mb-1">
-          Upload Invoice Document
-        </h3>
-        <p className="text-xs text-slate-500 mb-3">
-          Supported formats: PDF, PNG, JPG — max 1 MB. Encrypted directly to AWS S3.
-        </p>
+        <div className="pr-10">
+          <h3 className="text-lg font-extrabold text-slate-900">Upload Invoice Documents</h3>
+          <p className="text-xs text-slate-500 mt-1">PDF, PNG, JPG or JPEG — 1 MB maximum per invoice.</p>
+        </div>
+
         {quota && (
-          <div className="mb-5 rounded-xl border border-[#D6E4FF] bg-[#EFF6FF] px-3 py-2.5 flex items-center justify-between gap-3">
+          <div className="mt-4 mb-5 rounded-xl border border-[#D6E4FF] bg-[#EFF6FF] px-3 py-2.5 flex items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#155EEF]">Daily upload allowance</p>
-              <p className="text-xs text-slate-600 mt-0.5">Successful uploads reset at 00:00 UTC.</p>
+              <p className="text-xs text-slate-600 mt-0.5">{remaining} upload(s) remaining. Resets at 00:00 UTC.</p>
             </div>
             <span className="text-xs font-extrabold text-[#080F24] shrink-0">{quota.used}/{quota.limit} used</span>
           </div>
         )}
 
-        {status === 'idle' && (
-          <div
-            onDragEnter={handleDrag}
-            onDragLeave={handleDrag}
-            onDragOver={handleDrag}
-            onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
-              dragActive 
-                ? 'border-[#2563EB] bg-[#EFF6FF]' 
-                : 'border-slate-200 hover:border-[#D6E4FF] hover:bg-[#EFF6FF]/50'
-            }`}
-          >
-            <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#155EEF] flex items-center justify-center mx-auto mb-3">
-              <UploadCloud className="w-7 h-7" />
-            </div>
-
-            <p className="text-sm font-bold text-slate-800">
-              Drag & Drop your invoice here
-            </p>
-            <p className="text-xs text-slate-400 mt-1">or browse files from your computer</p>
-
-            <label className="mt-4 inline-block px-4 py-2 rounded-xl bg-[#155EEF] text-white text-xs font-semibold cursor-pointer hover:bg-[#2563EB] transition-colors shadow-sm">
-              Browse Document
-              <input
-                type="file"
-                accept=".pdf,.png,.jpg,.jpeg"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </label>
-          </div>
-        )}
-
-        {(status === 'uploading' || status === 'processing') && (
-          <div className="py-10 text-center space-y-4">
-            <Loader2 className="w-10 h-10 text-[#155EEF] animate-spin mx-auto" />
-            <div>
-              <p className="text-sm font-bold text-slate-800">
-                {status === 'uploading' ? 'Uploading to secure S3 storage...' : 'Amazon Bedrock AI extracting structured tokens...'}
-              </p>
-              <p className="text-xs text-slate-400 mt-1">
-                {selectedFile?.name} ({(selectedFile?.size ? selectedFile.size / 1024 : 0).toFixed(0)} KB)
-              </p>
-            </div>
-          </div>
-        )}
-
         {status === 'error' && (
-          <div className="py-8 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
-              <AlertCircle className="w-7 h-7" />
-            </div>
-            <div>
-              <h4 className="text-base font-bold text-slate-900">Upload could not complete</h4>
-              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">{error}</p>
-            </div>
-            <button onClick={() => setStatus('idle')} className="px-6 py-2.5 rounded-full border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">
-              Try again
-            </button>
+          <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs text-rose-700">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
-        {status === 'done' && (
-          <div className="py-8 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-7 h-7" />
+        <div
+          onDragEnter={(event) => { event.preventDefault(); setDragActive(true); }}
+          onDragLeave={(event) => { event.preventDefault(); setDragActive(false); }}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={handleDropFiles}
+          className={`border-2 border-dashed rounded-2xl p-7 text-center transition-all ${dragActive ? 'border-[#2563EB] bg-[#EFF6FF]' : 'border-slate-200 hover:border-[#D6E4FF] hover:bg-[#EFF6FF]/50'}`}
+        >
+          <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#155EEF] flex items-center justify-center mx-auto mb-3">
+            <Files className="w-7 h-7" />
+          </div>
+          <p className="text-sm font-bold text-slate-800">Drag & Drop invoices here</p>
+          <p className="text-xs text-slate-400 mt-1">Select one or many documents</p>
+          <label className="mt-4 inline-block px-4 py-2 rounded-xl bg-[#155EEF] text-white text-xs font-semibold cursor-pointer hover:bg-[#2563EB] transition-colors shadow-sm">
+            Browse Documents
+            <input
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg"
+              onChange={(event) => validateAndAddFiles(Array.from(event.target.files || []))}
+              className="hidden"
+            />
+          </label>
+        </div>
+
+        {selectedFiles.length > 0 && (
+          <div className="mt-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold text-slate-700">{selectedFiles.length} document(s) selected</p>
+              <button onClick={() => { setSelectedFiles([]); setError(''); setStatus('idle'); }} className="text-[11px] font-semibold text-slate-400 hover:text-rose-600">Clear all</button>
             </div>
-            <div>
-              <h4 className="text-base font-bold text-slate-900">Invoice Extracted & Indexed!</h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Line items, VAT rates, and vendor fields are now immediately searchable across the platform.
-              </p>
+            <div className="max-h-36 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
+              {selectedFiles.map((file) => (
+                <div key={`${file.name}-${file.lastModified}`} className="px-3 py-2 flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex items-center gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    <span className="text-xs text-slate-700 truncate">{file.name}</span>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setSelectedFiles((current) => {
+                        const next = current.filter((item) => item !== file);
+                        if (quota && quota.used + next.length <= quota.limit) {
+                          setError('');
+                          setStatus('idle');
+                        }
+                        return next;
+                      });
+                    }}
+                    className="p-1 text-slate-400 hover:text-rose-600"
+                    aria-label={`Remove ${file.name}`}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
             </div>
-            <button
-              onClick={onClose}
-              className="mt-4 px-6 py-2.5 rounded-full bg-[#080F24] text-white text-xs font-bold hover:bg-[#155EEF] transition-colors"
-            >
-              Done
-            </button>
           </div>
         )}
 
+        {error && selectedFiles.length === 0 && (
+          <div className="mt-3 text-xs text-rose-600">{error}</div>
+        )}
+
+        <div className="mt-5 flex justify-end gap-2">
+          <button onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">Cancel</button>
+          <button
+            onClick={handleStartUploads}
+            disabled={uploadDisabled}
+            className="px-5 py-2.5 rounded-xl bg-[#080F24] text-white text-xs font-bold hover:bg-[#155EEF] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {status === 'starting' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
+            {selectedFiles.length > 1 ? `Upload ${selectedFiles.length} invoices` : 'Upload invoice'}
+          </button>
+        </div>
       </div>
     </div>
   );

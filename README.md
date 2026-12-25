@@ -13,6 +13,17 @@ Serverless AI invoice processing on AWS: upload invoices, extract structured lin
 
 </div>
 
+> **AWS Amplify Hackathon Submission** — InvoiceIndex is built for the **Amplify Your Ideas** builder competition. Submission category tag: **`#workplace-efficiency`**.
+
+---
+
+## AWS Agent Toolkit
+
+InvoiceIndex was built with **Kiro as the agentic development tool**, supported by **AWS Agent Toolkit** and the **AWS Amplify skill**. The skill helped guide the Amplify backend, AWS infrastructure, Lambda packaging, and deployment configuration.
+
+- [AWS Agent Toolkit and AWS Amplify proof](docs/hackathon/agent-toolkit-proof.md)
+- [Installed AWS skills screenshot](docs/hackathon/amplify-skill-installed.png)
+
 ---
 
 ## Architecture Overview
@@ -135,12 +146,46 @@ The build specification deploys the backend and publishes `frontend/dist` throug
 
 The Amplify backend provisions API Gateway, Lambda, S3, DynamoDB, KMS, IAM, Secrets Manager, S3 event notifications, and frontend hosting. The custom JWT authentication is kept separate and does not require AWS Cognito.
 
-### Building for Production
+### Building and Verifying Locally
 
 ```bash
-cd frontend
+# Frontend production build
 npm run build
+
+# Amplify backend TypeScript validation
+npx tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 amplify/backend.ts
+
+# Complete backend test suite
+cd backend
+.venv/bin/python -m pytest tests
+
+# Confirm a public deployment route
+curl -I https://main.d3j2q56hnvqv77.amplifyapp.com
 ```
+
+## Measurable Example Workflow
+
+A finance or operations worker can demonstrate InvoiceIndex with one real invoice:
+
+1. Upload a PDF or image containing a vendor name and 20% VAT.
+2. Wait for Amazon Bedrock extraction to complete.
+3. Search for the vendor, VAT rate, invoice number, issue date, SKU, or total.
+4. Open the invoice detail view and compare extracted fields with the original document.
+5. Export the matching invoice data as CSV or PDF after selecting columns.
+
+This produces a repeatable proof of workplace value: one invoice becomes searchable, reviewable, tax-visible, and exportable.
+
+## Estimated Running Cost
+
+InvoiceIndex is designed for serverless, low idle-cost operation, but it is not free. Amazon Bedrock inference is the largest variable cost. A small deployment typically incurs additional modest charges for Amplify Hosting, Lambda execution, API Gateway requests, S3 storage and requests, DynamoDB usage, KMS, and Secrets Manager.
+
+A practical starting estimate is approximately **$10–$55 per month** for limited usage, depending on invoice volume and Bedrock model selection. AWS Cost Explorer and budgets should be used for exact tracking. The three-successful-upload UTC daily quota and failure/cancellation quota release help prevent unintended AI-token consumption.
+
+## Submission Evidence and Public Routes
+
+- [AWS Agent Toolkit and Amplify proof](docs/hackathon/agent-toolkit-proof.md)
+- [Submission evidence page](/submission-evidence)
+- [Invoice processing use cases](https://main.d3j2q56hnvqv77.amplifyapp.com/invoiceindex-invoice-intelligency-tool-use-cases)
 
 ---
 
@@ -154,4 +199,11 @@ Detailed architecture specifications, component breakdowns, and data schemas can
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+
+- Remining works 
+    - exraction correction (write back if anythign is worng)
+    - independult progress on bulk upload
+    - if possible, upload and extraction proscess isolation 
+    

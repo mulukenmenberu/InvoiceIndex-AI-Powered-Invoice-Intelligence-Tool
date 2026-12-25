@@ -68,6 +68,10 @@ class Invoice:
     search_tokens: list[str] = field(default_factory=list)
     error_message: str | None = None
     quota_reserved: bool = False
+    review_status: str = "needs_review"
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+    corrections: dict[str, Any] = field(default_factory=dict)
     created_at: str = ""
     updated_at: str = ""
 
@@ -168,6 +172,10 @@ class Invoice:
             search_tokens=clean.get("search_tokens", []),
             error_message=clean.get("error_message"),
             quota_reserved=bool(clean.get("quota_reserved", False)),
+            review_status=clean.get("review_status", "needs_review"),
+            reviewed_by=clean.get("reviewed_by"),
+            reviewed_at=clean.get("reviewed_at"),
+            corrections=clean.get("corrections", {}),
             created_at=clean.get("created_at", ""),
             updated_at=clean.get("updated_at", ""),
         )

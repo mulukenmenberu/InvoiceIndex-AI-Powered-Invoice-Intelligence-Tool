@@ -25,6 +25,8 @@ export function hasValidSession(): boolean {
 
 const isLocalDemoSession = () => localStorage.getItem(TOKEN_KEY) === LOCAL_DEMO_TOKEN;
 
+let localDemoQuotaUsed = 0;
+
 let localDemoInvoices: InvoiceResponse[] = [
   {
     invoice_id: 'demo-inv-aws',
@@ -230,6 +232,22 @@ export const api = {
     return request<InvoiceResponse>(`/invoices/${encodeURIComponent(invoiceId)}`);
   },
 
+  reviewInvoice: (invoiceId: string, payload: Record<string, unknown>) => {
+    if (isLocalDemoSession()) {
+      const invoice = localDemoInvoices.find((item) => item.invoice_id === invoiceId);
+      if (invoice) {
+        Object.assign(invoice, payload);
+        invoice.review_status = payload.review_status as InvoiceResponse['review_status'] || 'reviewed';
+        invoice.reviewed_at = new Date().toISOString();
+      }
+      return Promise.resolve(invoice || null);
+    }
+    return request<InvoiceResponse>(`/invoices/${encodeURIComponent(invoiceId)}/review`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
   deleteInvoice: (invoiceId: string) => {
     if (isLocalDemoSession()) {
       localDemoInvoices = localDemoInvoices.filter((invoice) => invoice.invoice_id !== invoiceId);
@@ -239,12 +257,16 @@ export const api = {
   },
 
   getUploadQuota: () => {
-    if (isLocalDemoSession()) return Promise.resolve({ date: new Date().toISOString().slice(0, 10), used: 0, limit: 3 });
+    if (isLocalDemoSession()) return Promise.resolve({ date: new Date().toISOString().slice(0, 10), used: localDemoQuotaUsed, limit: 3 });
     return request<UploadQuota>('/invoices/quota');
   },
 
   cancelUpload: (invoiceId: string) => {
-    if (isLocalDemoSession()) return Promise.resolve({ cancelled: true, quota: { date: new Date().toISOString().slice(0, 10), used: 0, limit: 3 } });
+    if (isLocalDemoSession()) {
+      localDemoQuotaUsed = Math.max(localDemoQuotaUsed - 1, 0);
+      localDemoInvoices = localDemoInvoices.filter((invoice) => invoice.invoice_id !== invoiceId);
+      return Promise.resolve({ cancelled: true, quota: { date: new Date().toISOString().slice(0, 10), used: localDemoQuotaUsed, limit: 3 } });
+    }
     return request<{ cancelled: boolean; quota: UploadQuota }>('/invoices/upload/cancel', {
       method: 'POST',
       body: JSON.stringify({ invoice_id: invoiceId }),
@@ -254,12 +276,13 @@ export const api = {
   initiateUpload: (file: File) => {
     if (isLocalDemoSession()) {
       const invoiceId = `demo-upload-${crypto.randomUUID()}`;
+      localDemoQuotaUsed = Math.min(localDemoQuotaUsed + 1, 3);
       return Promise.resolve({
         invoice_id: invoiceId,
         upload_url: 'local-demo-upload',
         s3_key: `demo/${file.name}`,
         expires_in_seconds: 900,
-        quota: { date: new Date().toISOString().slice(0, 10), used: 1, limit: 3 },
+        quota: { date: new Date().toISOString().slice(0, 10), used: localDemoQuotaUsed, limit: 3 },
       });
     }
 
@@ -355,6 +378,10 @@ export interface InvoiceResponse {
   error_message?: string;
   created_at: string;
   updated_at?: string;
+  review_status?: 'needs_review' | 'reviewed' | 'rejected';
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  corrections?: Record<string, unknown>;
 }
 
 export interface SearchResponse {
