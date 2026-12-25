@@ -22,7 +22,7 @@ interface HeroSectionProps {
 
 import { BrandText } from '../../components/common/BrandText';
 
-const TRUST_AVATARS = ['MM', 'SL', 'JK', 'AR'];
+const TRUST_AVATARS = ['Test', 'Test'];
 
 const PREVIEW_PATHS = [
   '/dashboard',
