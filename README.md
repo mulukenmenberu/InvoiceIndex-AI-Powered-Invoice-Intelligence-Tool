@@ -130,6 +130,10 @@ The backend stays on its CDK stack because Amplify Gen 3's built-in backend is m
 
 #### Deploy the web app (Amplify Gen 3)
 
+The Gen 3 app `invoiceindex` is connected to this GitHub repository. A push or merge to `main` deploys production at https://invoiceindex.amplify.app; a push to any other branch deploys the `preview` environment. Git deploys read `amplify.jsonc` at the repository root (build commands run in `frontend/`); `frontend/amplify.jsonc` is the same config for manual CLI deploys, so keep the two in sync.
+
+Manual deploy from your machine, if needed:
+
 ```bash
 cd frontend
 aws amplifygen3 app list                      # checks credentials
