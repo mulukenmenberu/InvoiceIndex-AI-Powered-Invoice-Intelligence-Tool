@@ -80,8 +80,9 @@ InvoiceIndex/
 │   │   └── schemas/              # Pydantic validation schemas
 │   └── tests/
 │
-├── amplify/                      # AWS Amplify Gen 2 infrastructure
+├── amplify/                      # Backend infrastructure as code (AWS CDK)
 │   └── backend.ts                # Lambda, API Gateway, S3, DynamoDB, KMS, IAM
+├── frontend/amplify.jsonc        # AWS Amplify Gen 3 hosting config for the web app
 │
 ├── docs/                         # Architecture & technical documentation
 │   └── architecture/             # ARCHITECTURE.md & system diagrams
@@ -118,33 +119,32 @@ Visit `http://localhost:3000` to interact with the landing page, live document s
 
 ### AWS Amplify Deployment
 
-#### Run locally in an Amplify sandbox
+InvoiceIndex deploys in two parts:
+
+| Part | What it is | How it deploys |
+|---|---|---|
+| Web app | React + Vite SPA in `frontend/` | **AWS Amplify Gen 3** (`aws amplifygen3`), configured by `frontend/amplify.jsonc` |
+| Backend | Lambda, API Gateway, DynamoDB, S3, KMS, Secrets Manager in `amplify/backend.ts` | AWS CDK stack, deployed by the Amplify backend pipeline in `amplify.yml` (`npx ampx pipeline-deploy`) |
+
+The backend stays on its CDK stack because Amplify Gen 3's built-in backend is managed Postgres with its own auth. It has no Lambda, API Gateway or DynamoDB, so moving to it would mean rewriting the backend and migrating every table. The web app calls the existing API through `VITE_API_BASE_URL`.
+
+#### Deploy the web app (Amplify Gen 3)
 
 ```bash
-export AWS_PROFILE=your-aws-profile
-export BEDROCK_MODEL_ID=anthropic.claude-3-5-sonnet-20241022-v2:0
-export BEDROCK_REGION=us-east-1
-npm run amplify:sandbox
+cd frontend
+aws amplifygen3 app list                      # checks credentials
+aws amplifygen3 var set VITE_API_BASE_URL "https://<api-id>.execute-api.us-east-1.amazonaws.com/prod" -e preview -e production
+aws amplifygen3 var set VITE_APP_NAME InvoiceIndex -e preview -e production
+aws amplifygen3 var set VITE_ENABLE_DEMO_MODE false -e preview -e production
+aws amplifygen3 deploy                        # deploys to preview and prints the URL
+aws amplifygen3 deploy -e production          # production, once preview checks out
 ```
 
-The sandbox deploys the resources from `amplify/backend.ts` to your AWS account and continues watching for changes. Stop it with `Ctrl+C`.
+`VITE_*` variables are inlined at build time, so redeploy after changing one. `spa_fallback` in `amplify.jsonc` serves `index.html` for client routes such as `/dashboard`.
 
-#### Deploy with AWS Amplify Hosting
+#### Deploy the backend (CDK stack)
 
-1. Push the repository to GitHub and create a Git-based Amplify app.
-2. Keep the repository root as the build settings root. Amplify Hosting uses `amplify.yml` to build the React frontend and deploy `amplify/backend.ts`.
-3. In Amplify Console → App settings → Environment variables, add:
-   - `BEDROCK_MODEL_ID` — for example `anthropic.claude-3-5-sonnet-20241022-v2:0`
-   - `BEDROCK_REGION` — for example `us-east-1`
-   - `VITE_API_BASE_URL` — the API Gateway URL, initially configured after the first backend deployment
-   - `VITE_APP_NAME=InvoiceIndex`
-   - `VITE_APP_ENV=production`
-   - `VITE_ENABLE_DEMO_MODE=false`
-4. Enable Amazon Bedrock model access for `BEDROCK_MODEL_ID` in `BEDROCK_REGION`.
-
-The build specification deploys the backend and publishes `frontend/dist` through Amplify Hosting. After the first backend deployment, copy the generated API Gateway URL from the CloudFormation/Amplify stack or API Gateway console into `VITE_API_BASE_URL`, then redeploy the frontend branch.
-
-The Amplify backend provisions API Gateway, Lambda, S3, DynamoDB, KMS, IAM, Secrets Manager, S3 event notifications, and frontend hosting. The custom JWT authentication is kept separate and does not require AWS Cognito.
+Pushes to `main` run `amplify.yml`, whose backend phase builds the Lambda bundle and runs `npx ampx pipeline-deploy`. Required branch variables: `BEDROCK_MODEL_ID` (for example `us.amazon.nova-lite-v1:0`) and `BEDROCK_REGION` (for example `us-east-1`). Enable Bedrock model access for that model in that Region. Custom JWT authentication is used, and no AWS Cognito.
 
 ### Building and Verifying Locally
 
@@ -152,7 +152,7 @@ The Amplify backend provisions API Gateway, Lambda, S3, DynamoDB, KMS, IAM, Secr
 # Frontend production build
 npm run build
 
-# Amplify backend TypeScript validation
+# Backend CDK TypeScript validation
 npx tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 amplify/backend.ts
 
 # Complete backend test suite
