@@ -160,7 +160,7 @@ cd backend
 .venv/bin/python -m pytest tests
 
 # Confirm a public deployment route
-curl -I https://main.d3j2q56hnvqv77.amplifyapp.com
+curl -I https://invoiceindex.amplify.app
 ```
 
 ## Measurable Example Workflow
@@ -185,7 +185,7 @@ A practical starting estimate is approximately **$10–$55 per month** for limit
 
 - [AWS Agent Toolkit and Amplify proof](docs/hackathon/agent-toolkit-proof.md)
 - [Submission evidence page](/submission-evidence)
-- [Invoice processing use cases](https://main.d3j2q56hnvqv77.amplifyapp.com/invoiceindex-invoice-intelligency-tool-use-cases)
+- [Invoice processing use cases](https://invoiceindex.amplify.app/invoiceindex-invoice-intelligency-tool-use-cases)
 
 ---
 

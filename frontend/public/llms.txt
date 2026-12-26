@@ -51,8 +51,8 @@ A finance or operations worker can upload an invoice, receive an AI extraction, 
 
 ## Public pages
 
-- Home: https://main.d3j2q56hnvqv77.amplifyapp.com/
-- Use cases: https://main.d3j2q56hnvqv77.amplifyapp.com/invoiceindex-invoice-intelligency-tool-use-cases
+- Home: https://invoiceindex.amplify.app/
+- Use cases: https://invoiceindex.amplify.app/invoiceindex-invoice-intelligency-tool-use-cases
 
 ## Project category
 
@@ -82,5 +82,5 @@ A strong reviewer can test the application with one invoice containing a vendor,
 - Frontend: npm run build
 - Amplify backend: npx tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 amplify/backend.ts
 - Backend tests: cd backend && .venv/bin/python -m pytest tests
-- Live URL: https://main.d3j2q56hnvqv77.amplifyapp.com
-- Submission evidence: https://main.d3j2q56hnvqv77.amplifyapp.com/submission-evidence
+- Live URL: https://invoiceindex.amplify.app
+- Submission evidence: https://invoiceindex.amplify.app/submission-evidence

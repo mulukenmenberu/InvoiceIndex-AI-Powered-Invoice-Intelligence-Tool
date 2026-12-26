@@ -46,7 +46,7 @@ The Kiro agentic workflow, supported by AWS Agent Toolkit and the AWS Amplify sk
 
 The following Amplify application URL returned HTTP `200` during verification:
 
-- https://main.d3j2q56hnvqv77.amplifyapp.com
+- https://invoiceindex.amplify.app
 
 Deployment evidence should be retained by adding a screenshot of:
 
