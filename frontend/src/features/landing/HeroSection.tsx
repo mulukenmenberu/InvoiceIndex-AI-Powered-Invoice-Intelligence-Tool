@@ -148,8 +148,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Sub-headline */}
           <p className="mt-6 text-base sm:text-lg text-[#52617A] leading-relaxed max-w-md">
-            Extract, search, and analyze your financial documents
-            with the power of AI — instantly and accurately.
+            Turning Invoice Documents into Searchable Workplace Knowledge. <br></br><hr></hr> Extract, search, and analyze your financial documents
+            with the power of AI  instantly and accurately.
           </p>
 
           {/* Feature pills */}

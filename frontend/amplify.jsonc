@@ -1,0 +1,18 @@
+{
+  // Amplify Gen 3 hosting config for the InvoiceIndex frontend (Vite + React SPA).
+  // Backend (Lambda, API Gateway, DynamoDB, S3, KMS) is NOT part of Gen 3: see ../notes/deployment-amplify.md.
+  "name": "invoiceindex",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    // The committed lockfile is generated on macOS and lacks the Linux native binaries
+    // (e.g. @rollup/rollup-linux-*) the build service needs, so resolve fresh on the build machine.
+    "install": "rm -f package-lock.json && npm install",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // Serve index.html for client-side routes such as /dashboard and /login (React Router style deep links).
+  "spa_fallback": "/index.html"
+}
