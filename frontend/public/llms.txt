@@ -62,8 +62,8 @@ AWS Amplify Your Ideas hackathon category: #workplace-efficiency
 
 - Architecture: docs/architecture/ARCHITECTURE.md
 - Agent Toolkit proof: docs/hackathon/agent-toolkit-proof.md
-- Amplify backend: amplify/backend.ts
-- Amplify build: amplify.yml
+- Backend infrastructure (AWS CDK): amplify/backend.ts
+- Amplify Gen 3 hosting config: frontend/amplify.jsonc
 - AWS Agent Toolkit proof screenshot: docs/hackathon/amplify-skill-installed.png
 
 ## Measurable demonstration example

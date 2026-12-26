@@ -124,7 +124,7 @@ InvoiceIndex deploys in two parts:
 | Part | What it is | How it deploys |
 |---|---|---|
 | Web app | React + Vite SPA in `frontend/` | **AWS Amplify Gen 3** (`aws amplifygen3`), configured by `frontend/amplify.jsonc` |
-| Backend | Lambda, API Gateway, DynamoDB, S3, KMS, Secrets Manager in `amplify/backend.ts` | AWS CDK stack, deployed by the Amplify backend pipeline in `amplify.yml` (`npx ampx pipeline-deploy`) |
+| Backend | Lambda, API Gateway, DynamoDB, S3, KMS, Secrets Manager in `amplify/backend.ts` | Live AWS CloudFormation stack defined with AWS CDK |
 
 The backend stays on its CDK stack because Amplify Gen 3's built-in backend is managed Postgres with its own auth. It has no Lambda, API Gateway or DynamoDB, so moving to it would mean rewriting the backend and migrating every table. The web app calls the existing API through `VITE_API_BASE_URL`.
 
@@ -144,7 +144,7 @@ aws amplifygen3 deploy -e production          # production, once preview checks 
 
 #### Deploy the backend (CDK stack)
 
-Pushes to `main` run `amplify.yml`, whose backend phase builds the Lambda bundle and runs `npx ampx pipeline-deploy`. Required branch variables: `BEDROCK_MODEL_ID` (for example `us.amazon.nova-lite-v1:0`) and `BEDROCK_REGION` (for example `us-east-1`). Enable Bedrock model access for that model in that Region. Custom JWT authentication is used, and no AWS Cognito.
+The backend runs as a CloudFormation stack defined in `amplify/backend.ts`, with termination protection on. Pushes to `main` deploy only the web app; the backend has no automatic pipeline. Lambdas use Amazon Bedrock `us.amazon.nova-lite-v1:0` in `us-east-1`. Custom JWT authentication is used, and no AWS Cognito.
 
 ### Building and Verifying Locally
 

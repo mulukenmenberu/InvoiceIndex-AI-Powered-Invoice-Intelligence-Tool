@@ -22,7 +22,6 @@ The repository itself contains implementation evidence produced and refined with
 
 - [`amplify/backend.ts`](../../amplify/backend.ts) — Amplify/CDK infrastructure definition for KMS, S3, DynamoDB, Secrets Manager, Lambda, API Gateway, and S3 event processing.
 - [`frontend/amplify.jsonc`](../../frontend/amplify.jsonc) — Amplify Gen 3 hosting configuration for the web app (build, output directory, SPA fallback).
-- [`amplify.yml`](../../amplify.yml) — backend pipeline build specification for the CDK stack.
 - [`package.json`](../../package.json) — Amplify CLI and AWS CDK dependencies.
 - [`frontend/public/main-logo.png`](../../frontend/public/main-logo.png) — application logo asset.
 - [`frontend/public/main-text.png`](../../frontend/public/main-text.png) — application wordmark asset.
@@ -81,6 +80,6 @@ This provides a repository-level record that the implementation was committed in
 
 Recommended submission text:
 
-> The AWS Amplify skill was available in AWS Agent Toolkit inside Kiro and was used to guide and refine InvoiceIndex's Amplify backend and deployment setup. Repository evidence includes `frontend/amplify.jsonc` (Amplify Gen 3 hosting), `amplify/backend.ts`, `amplify.yml`, the Lambda and AWS resource definitions, and the successful Amplify Gen 3 deployment.
+> The AWS Amplify skill was available in AWS Agent Toolkit inside Kiro and was used to guide and refine InvoiceIndex's Amplify backend and deployment setup. Repository evidence includes `frontend/amplify.jsonc` (Amplify Gen 3 hosting), `amplify/backend.ts`, the Lambda and AWS resource definitions, and the successful Amplify Gen 3 deployment.
 
 Do not claim that the Agent Toolkit provisioned resources by itself. The repository, build process, AWS credentials, and deployment workflow performed the real infrastructure provisioning.

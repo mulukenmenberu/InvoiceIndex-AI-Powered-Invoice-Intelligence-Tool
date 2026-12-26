@@ -8,7 +8,7 @@ The current implementation uses AWS Amplify for frontend hosting and infrastruct
 
 ## Infrastructure Delivery
 
-The web app is hosted on **AWS Amplify Gen 3**, configured by [`frontend/amplify.jsonc`](../../frontend/amplify.jsonc). Backend infrastructure is defined with AWS CDK in [`amplify/backend.ts`](../../amplify/backend.ts) and deployed by the Amplify backend pipeline. It stays a CDK stack because Gen 3's built-in backend is managed Postgres with no Lambda, API Gateway or DynamoDB.
+The web app is hosted on **AWS Amplify Gen 3**, configured by [`frontend/amplify.jsonc`](../../frontend/amplify.jsonc). Backend infrastructure is defined with AWS CDK in [`amplify/backend.ts`](../../amplify/backend.ts) and runs as a CloudFormation stack. It stays a CDK stack because Gen 3's built-in backend is managed Postgres with no Lambda, API Gateway or DynamoDB.
 
 The backend stack provisions:
 
@@ -21,7 +21,7 @@ The backend stack provisions:
 - S3 ObjectCreated processing notifications
 - IAM grants for DynamoDB, S3, KMS, Secrets Manager, and Bedrock
 
-The backend build specification is [`amplify.yml`](../../amplify.yml). It prepares Linux-compatible Lambda dependencies, copies application source code into the Lambda asset directory, and runs the backend pipeline deployment. The web app is built and served by Amplify Gen 3 (`aws amplifygen3 deploy`), which reads the API URL from the `VITE_API_BASE_URL` build variable.
+Lambda code is packaged from `backend/dist`, built with Linux-compatible Python wheels, so no Docker is needed. The web app is built and served by Amplify Gen 3 on every push to `main`, which reads the API URL from the `VITE_API_BASE_URL` build variable.
 
 ## Client Layer
 

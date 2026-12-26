@@ -5,9 +5,8 @@
   "scripts": {
     "frontend:deploy": "cd frontend && aws amplifygen3 deploy",
     "frontend:deploy:prod": "cd frontend && aws amplifygen3 deploy -e production",
-    "backend:sandbox": "npx ampx sandbox",
-    "backend:deploy": "npx ampx pipeline-deploy",
-    "build": "npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build",
+    "backend:check": "tsc --noEmit --skipLibCheck --moduleResolution node --module commonjs --target es2020 --esModuleInterop amplify/backend.ts"
   },
   "devDependencies": {
     "@aws-amplify/backend": "^1.16.1",

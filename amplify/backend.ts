@@ -1,8 +1,13 @@
 /**
- * InvoiceIndex Amplify Gen 2 backend definition.
+ * InvoiceIndex backend infrastructure (AWS CDK).
+ *
+ * This is the source of record for the live CloudFormation stack
+ * `amplify-d3j2q56hnvqv77-main-branch-366a55daba` (termination protection on).
+ * The web app is hosted separately on AWS Amplify Gen 3 (frontend/amplify.jsonc).
+ * Do not run `npx ampx sandbox`: it creates a second, separate stack.
  *
  * Lambda packaging strategy (no Docker required):
- *   The amplify.yml backend phase runs `pip install -r backend/requirements.txt`
+ *   The build runs `pip install -r backend/requirements.txt`
  *   into `backend/dist/` and copies `backend/src` there BEFORE CDK runs.
  *   Every Lambda is created with lambda.Code.fromAsset('backend/dist') so CDK
  *   just zips a pre-built directory — zero Docker dependency.
@@ -81,7 +86,7 @@ const jwtSecret = new secretsmanager.Secret(stack, 'InvoiceIndexJwtSecret', {
 });
 
 // ── Lambda code asset ────────────────────────────────────────────────────────
-// backend/dist/ is created by amplify.yml before CDK runs:
+// backend/dist/ must be built before CDK runs:
 //   pip install -r backend/requirements.txt -t backend/dist/
 //   cp -r backend/src backend/dist/src
 // No Docker bundling — CDK just zips the pre-built directory.
@@ -190,7 +195,7 @@ addRoute('invoices/{invoiceId}',  'GET',    getFunction);
 addRoute('invoices/{invoiceId}/review', 'PUT', getFunction);
 addRoute('invoices/{invoiceId}',  'DELETE', deleteFunction);
 
-// ── Outputs (picked up by amplify.yml to set VITE_API_BASE_URL) ──────────────
+// ── Outputs (the apiUrl is set as VITE_API_BASE_URL on the Gen 3 app) ──────────
 
 backend.addOutput({
   custom: {
