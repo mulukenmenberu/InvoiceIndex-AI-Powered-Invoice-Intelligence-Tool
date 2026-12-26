@@ -1,0 +1,20 @@
+{
+  // Amplify Gen 3 config read by git-triggered deployments (pushes to main deploy production).
+  // Git builds read this file from the repository root even though the app's root dir is `frontend/`;
+  // commands below run inside `frontend/`. frontend/amplify.jsonc is the same config for CLI deploys
+  // run from frontend/ — keep the two in sync.
+  "name": "invoiceindex",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    // The committed lockfile is generated on macOS and lacks the Linux native binaries
+    // (e.g. @rollup/rollup-linux-*) the build service needs, so resolve fresh on the build machine.
+    "install": "rm -f package-lock.json && npm install",
+    "build": "npm run build",
+    "output_directory": "dist"
+  },
+  // Serve index.html for client-side routes such as /dashboard and /login.
+  "spa_fallback": "/index.html"
+}

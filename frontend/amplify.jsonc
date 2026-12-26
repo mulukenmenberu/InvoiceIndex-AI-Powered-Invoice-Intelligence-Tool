@@ -1,6 +1,6 @@
 {
   // Amplify Gen 3 hosting config for the InvoiceIndex frontend (Vite + React SPA).
-  // Backend (Lambda, API Gateway, DynamoDB, S3, KMS) is NOT part of Gen 3: see ../notes/deployment-amplify.md.
+  // Used by CLI deploys run from frontend/. Git deploys read ../amplify.jsonc instead: keep the two in sync.
   "name": "invoiceindex",
   "env": {
     "production": {},
