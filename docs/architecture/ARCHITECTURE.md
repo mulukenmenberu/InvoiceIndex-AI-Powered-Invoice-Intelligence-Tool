@@ -3,7 +3,7 @@
 ## System Overview
 
 InvoiceIndex is a serverless, AI-powered invoice intelligence application built for small and medium workplaces that need to store, extract, search, review, export, and manage invoices.
-
+ 
 The current implementation uses AWS Amplify for frontend hosting and infrastructure delivery, AWS Lambda for application handlers, Amazon API Gateway for HTTP access, Amazon S3 for private document storage, Amazon DynamoDB for user and invoice records, Amazon Bedrock for document extraction, AWS KMS for encryption, and AWS Secrets Manager for the custom JWT signing secret.
 
 ## Infrastructure Delivery

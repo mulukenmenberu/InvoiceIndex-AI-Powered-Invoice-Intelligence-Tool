@@ -5,7 +5,7 @@
  * `amplify-d3j2q56hnvqv77-main-branch-366a55daba` (termination protection on).
  * The web app is hosted separately on AWS Amplify Gen 3 (frontend/amplify.jsonc).
  * Do not run `npx ampx sandbox`: it creates a second, separate stack.
- *
+ * 
  * Lambda packaging strategy (no Docker required):
  *   The build runs `pip install -r backend/requirements.txt`
  *   into `backend/dist/` and copies `backend/src` there BEFORE CDK runs.
