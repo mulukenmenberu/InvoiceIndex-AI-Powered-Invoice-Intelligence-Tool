@@ -1,0 +1,11 @@
+# Files kept in the repo but not needed by the deployed site.
+# Excluding them keeps the Amplify Gen 3 source upload small.
+public/hero-bgx.png
+public/invoiceindex-architecture.gif
+public/invoiceindex-architecture-v2.gif
+docs/
+.DS_Store
+**/.DS_Store
+.env
+.env.*
+!.env.example
