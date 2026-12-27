@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, Search, Loader2, Save, FileText, ExternalLink } from 'lucide-react';
 import { api, InvoiceResponse } from '../../services/api';
+import { usePagination } from '../../hooks/usePagination';
+import { Pagination } from '../../components/common/Pagination';
 
 export const InvoiceReviewView: React.FC = () => {
   const [invoices, setInvoices] = useState<InvoiceResponse[]>([]);
@@ -84,6 +86,7 @@ export const InvoiceReviewView: React.FC = () => {
     if (filter === 'review') return !isReviewed;
     return true;
   });
+  const { paged, page, setPage, pageSize, setPageSize, totalPages, totalItems } = usePagination(visible, 5);
 
   if (loading) return <div className="bg-white border border-slate-200 rounded-2xl p-8 text-xs text-slate-500 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin text-[#155EEF]" /> Loading invoice review queue...</div>;
 
@@ -104,7 +107,7 @@ export const InvoiceReviewView: React.FC = () => {
           <table className="w-full text-xs">
             <thead className="bg-slate-50 text-slate-500"><tr><th className="px-4 py-3 text-left">Vendor</th><th className="px-4 py-3 text-left">Invoice</th><th className="px-4 py-3 text-center">Confidence</th><th className="px-4 py-3 text-right">Action</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {visible.map((invoice) => (
+              {paged.map((invoice) => (
                 <tr key={invoice.invoice_id} onClick={() => void openInvoice(invoice)} className="cursor-pointer hover:bg-slate-50">
                   <td className="px-4 py-3 font-bold text-slate-800">{invoice.vendor_name}</td>
                   <td className="px-4 py-3 font-mono text-slate-600">{invoice.invoice_number}</td>
@@ -115,6 +118,7 @@ export const InvoiceReviewView: React.FC = () => {
               {visible.length === 0 && <tr><td colSpan={4} className="px-4 py-10 text-center text-slate-400">No invoices in this review group.</td></tr>}
             </tbody>
           </table>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} pageSize={pageSize} onPage={setPage} onPageSize={setPageSize} />
         </div>
 
         {selected ? (

@@ -12,6 +12,8 @@ import {
   PanelRightOpen,
 } from 'lucide-react';
 import { ExportTableModal } from '../../components/common/ExportTableModal';
+import { usePagination } from '../../hooks/usePagination';
+import { Pagination } from '../../components/common/Pagination';
 import { SkeletonTable } from '../../components/common/Skeleton';
 import { InvoiceRecord } from '../../types';
 import { api, InvoiceResponse } from '../../services/api';
@@ -146,6 +148,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
     inv.vendorName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     inv.invoiceNumber.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const { paged, page, setPage, pageSize, setPageSize, totalPages, totalItems } = usePagination(filtered, 5);
 
   const handleView = async (id: string) => {
     setViewLoading(true);
@@ -280,7 +283,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map((inv) => (
+                {paged.map((inv) => (
                   <tr 
                     key={inv.id} 
                     onClick={() => setSelectedInvoice(inv)}
@@ -344,6 +347,7 @@ export const InvoiceListView: React.FC<InvoiceListViewProps> = ({ onOpenUpload }
               </tbody>
             </table>
           </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={totalItems} pageSize={pageSize} onPage={setPage} onPageSize={setPageSize} />
         </div>
 
         {/* Selected Invoice Detail Pane */}
