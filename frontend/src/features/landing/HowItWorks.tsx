@@ -20,7 +20,7 @@ export const HowItWorks: React.FC = () => {
     {
       step: '03',
       icon: SearchCheck,
-      title: 'Search Across Entire Content',
+      title: 'Audit Every Invoice and Finding',
       description: 'Ask natural questions or query specific parts, descriptions, or vendors. Get exact matching snippets and confidence metrics immediately.',
       badge: 'Instant Retrieval',
     },

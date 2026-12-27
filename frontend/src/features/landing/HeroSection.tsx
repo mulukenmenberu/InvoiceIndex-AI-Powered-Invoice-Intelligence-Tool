@@ -148,8 +148,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Sub-headline */}
           <p className="mt-6 text-base sm:text-lg text-[#52617A] leading-relaxed max-w-md">
-            Turning Invoice Documents into Searchable Workplace Knowledge. <br></br><hr></hr> Extract, search, and analyze your financial documents
-            with the power of AI  instantly and accurately.
+Turning Invoice Documents into Auditable Workplace Knowledge. <br></br><hr></hr> Detect duplicates, tax mismatches, price drift, and missing invoices instantly.
           </p>
 
           {/* Feature pills */}
@@ -157,7 +156,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Zap className="w-4 h-4 text-[#155EEF]" />
-              Extract<br />
+              Audit<br />
               <span className="font-normal text-slate-500">
                 Line Items
               </span>
@@ -165,17 +164,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Search className="w-4 h-4 text-[#155EEF]" />
-              Search<br />
+              Ask<br />
               <span className="font-normal text-slate-500">
-                Every Word
+                Every Invoice
               </span>
             </span>
 
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <BarChart3 className="w-4 h-4 text-[#155EEF]" />
-              Get Insights<br />
+              Find Savings<br />
               <span className="font-normal text-slate-500">
-                with Ease
+                Across Vendors
               </span>
             </span>
 
