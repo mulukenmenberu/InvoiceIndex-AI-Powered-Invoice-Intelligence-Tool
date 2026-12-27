@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, Receipt, ChevronDown, Download } from 'lucide-react';
 import { ExportTableModal } from '../../components/common/ExportTableModal';
+import { usePagination } from '../../hooks/usePagination';
+import { Pagination } from '../../components/common/Pagination';
 import { SkeletonMetricCards, SkeletonTable } from '../../components/common/Skeleton';
 import { api, InvoiceResponse } from '../../services/api';
 
@@ -83,6 +85,7 @@ export const TaxesView: React.FC = () => {
     const needle = vendorFilter.toLowerCase();
     return invoices.filter((invoice) => invoice.vendor_name.toLowerCase().includes(needle));
   }, [invoices, vendorFilter]);
+  const { paged: pagedTaxes, page, setPage, pageSize, setPageSize, totalPages, totalItems } = usePagination(visibleInvoices, 5);
 
   return (
     <div className="space-y-6">
@@ -175,7 +178,7 @@ export const TaxesView: React.FC = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleInvoices.map((invoice) => {
+                  {pagedTaxes.map((invoice) => {
                     const rate = effectiveTaxRate(invoice);
                     const isExpanded = expandedId === invoice.invoice_id;
                     return (
@@ -222,7 +225,7 @@ export const TaxesView: React.FC = () => {
                       </React.Fragment>
                     );
                   })}
-                  {visibleInvoices.length === 0 && (
+                  {totalItems === 0 && (
                     <tr>
                       <td colSpan={10} className="px-4 py-8 text-center text-slate-400">No invoices with tax data yet.</td>
                     </tr>
@@ -230,6 +233,7 @@ export const TaxesView: React.FC = () => {
                 </tbody>
               </table>
             </div>
+            <Pagination page={page} totalPages={totalPages} totalItems={totalItems} pageSize={pageSize} onPage={setPage} onPageSize={setPageSize} />
           </div>
         </>
       )}

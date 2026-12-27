@@ -113,10 +113,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
   const demoInitial = demoName.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row text-slate-900 font-sans">
+    <div className="h-screen bg-slate-50 flex flex-col md:flex-row text-slate-900 font-sans overflow-hidden">
       
       {/* Sidebar */}
-      <aside className={`hidden md:flex ${sidebarCollapsed ? 'md:w-20' : 'md:w-64'} bg-white border-r border-slate-200 flex-col justify-between p-5 shrink-0 transition-[width] duration-300`}>
+      <aside className={`hidden md:flex ${sidebarCollapsed ? 'md:w-20' : 'md:w-64'} bg-white border-r border-slate-200 flex-col justify-between p-5 shrink-0 transition-[width] duration-300 sticky top-0 h-screen overflow-y-auto`}>
 
         <div>
           {/* Brand and Sidebar Control */}
@@ -220,7 +220,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ onBackToLandin
       )}
 
       {/* Main Content Viewport */}
-      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pb-16 md:pb-0">
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pb-16 md:pb-0 h-screen">
         {/* Top Header */}
         <header className="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
